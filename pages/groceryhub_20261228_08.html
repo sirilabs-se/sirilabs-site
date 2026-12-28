@@ -103,11 +103,6 @@
                     clip-rule="evenodd" />
                 </svg>
               </button>
-              <div class="border-t border-slate-100 mt-1 pt-1">
-                <button id="showAllStores"
-                  class="w-full text-left px-3 py-2 text-xs font-semibold text-brand-600 hover:bg-brand-50 rounded-xl">Show
-                  all stores</button>
-              </div>
             </div>
           </div>
 
@@ -160,7 +155,7 @@
               class="text-brand-500">Hub</span></span>
         </a>
 
-        <!-- Search with store chip -->
+        <!-- Search with read-only store chip -->
         <div class="hidden md:flex flex-1 max-w-2xl mx-2">
           <div class="relative w-full">
             <svg class="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" fill="none"
@@ -173,11 +168,6 @@
             <span id="searchStoreChip"
               class="hidden lg:inline-flex items-center gap-1 absolute right-2 top-1/2 -translate-y-1/2 bg-brand-50 text-brand-700 text-[11px] font-semibold px-2.5 py-1 rounded-full">
               in <span id="searchStoreChipName">Green Valley · Stockholm</span>
-              <button id="searchStoreChipX" class="hover:text-brand-900 ml-0.5" title="Clear store filter">
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
             </span>
           </div>
         </div>
@@ -295,7 +285,7 @@
         class="relative min-h-[420px] lg:min-h-[480px]">
 
         <!-- Slide track: slides are absolutely positioned and faded -->
-        <div id="heroSlides" class="relative h-full"></div>
+        <div id="heroSlides" class="absolute inset-0"></div>
 
         <!-- Controls: single overlay cluster -->
         <div class="absolute bottom-3 left-1/2 -translate-x-1/2 sm:left-auto sm:right-4 sm:translate-x-0 z-10
@@ -562,13 +552,6 @@
           </div>
         </div>
       </article>
-    </div>
-
-    <div id="emptyState" class="hidden text-center py-16">
-      <div class="text-5xl mb-3">🛒</div>
-      <p class="text-slate-600 font-medium">No products from this store yet.</p>
-      <button id="resetStoreFilter" class="mt-4 text-sm font-semibold text-brand-600 hover:text-brand-700">Show all
-        stores</button>
     </div>
   </section>
 
@@ -1378,10 +1361,8 @@
       const storePickerLabel = document.getElementById('storePickerLabel');
       const searchStoreChip = document.getElementById('searchStoreChip');
       const searchStoreChipName = document.getElementById('searchStoreChipName');
-      const searchStoreChipX = document.getElementById('searchStoreChipX');
       const shoppingAtChip = document.getElementById('shoppingAtChip');
       const productCards = document.querySelectorAll('.product-card');
-      const emptyState = document.getElementById('emptyState');
 
       // 👇 flip to true to see the single-store static-text state
       const SINGLE_STORE_MODE = false;
@@ -1431,22 +1412,15 @@
         document.getElementById('zoneBanner').classList.add('hidden');
       };
 
-      function setStoreUI(storeId, label, isAll = false) {
+      function setStoreUI(storeId, label) {
         storePickerLabel.textContent = label;
         if (shoppingAtChip) shoppingAtChip.textContent = label;
-
-        if (isAll) {
-          if (searchStoreChip) searchStoreChip.classList.add('hidden');
-        } else {
-          if (searchStoreChipName) searchStoreChipName.textContent = label;
-          if (searchStoreChip) searchStoreChip.classList.remove('hidden');
-        }
+        if (searchStoreChipName) searchStoreChipName.textContent = label;
+        if (searchStoreChip) searchStoreChip.classList.remove('hidden');
 
         document.querySelectorAll('.store-check').forEach(c => c.classList.add('hidden'));
-        if (!isAll) {
-          const active = document.querySelector(`.store-option[data-store="${storeId}"] .store-check`);
-          if (active) active.classList.remove('hidden');
-        }
+        const active = document.querySelector(`.store-option[data-store="${storeId}"] .store-check`);
+        if (active) active.classList.remove('hidden');
       }
 
       if (SINGLE_STORE_MODE) {
@@ -1465,15 +1439,12 @@
 
         function applyStoreFilter(storeId, label) {
           zoneBannerDismissed = false;
-          setStoreUI(storeId, label, false);
-          let visible = 0;
+          setStoreUI(storeId, label);
           productCards.forEach(card => {
-            const match = card.dataset.store === storeId;
-            card.classList.toggle('hidden', !match);
-            if (match) visible++;
+            card.classList.toggle('hidden', card.dataset.store !== storeId);
           });
-          emptyState.classList.toggle('hidden', visible > 0);
           validateAddressAgainstStore();
+          heroRefreshSlides();
         }
 
         document.querySelectorAll('.store-option').forEach(btn => {
@@ -1482,27 +1453,6 @@
             storeDropdown.classList.add('hidden');
           };
         });
-
-        document.getElementById('showAllStores').onclick = () => {
-          productCards.forEach(c => c.classList.remove('hidden'));
-          emptyState.classList.add('hidden');
-          setStoreUI(null, 'All stores', true);
-          storeDropdown.classList.add('hidden');
-          validateAddressAgainstStore();
-        };
-
-        document.getElementById('resetStoreFilter').onclick = () => {
-          productCards.forEach(c => c.classList.remove('hidden'));
-          emptyState.classList.add('hidden');
-          setStoreUI(null, 'All stores', true);
-        };
-
-        if (searchStoreChipX) {
-          searchStoreChipX.onclick = (e) => {
-            e.stopPropagation();
-            document.getElementById('showAllStores').click();
-          };
-        }
       }
 
       // ---------------- ADD TO CART ----------------
@@ -1577,16 +1527,21 @@
         brand: { wrap: 'bg-gradient-to-br from-brand-50 via-white to-slate-50', title: 'text-slate-900', body: 'text-slate-600', eyebrow: 'text-brand-700 bg-brand-100', chip: 'bg-brand-500' },
         dark: { wrap: 'bg-slate-900', title: 'text-white', body: 'text-slate-300', eyebrow: 'text-white/90 bg-white/10', chip: 'bg-brand-500' },
         light: { wrap: 'bg-white', title: 'text-slate-900', body: 'text-slate-600', eyebrow: 'text-brand-700 bg-brand-50', chip: 'bg-brand-500' },
-        deal: { wrap: 'bg-gradient-to-br from-brand-600 via-brand-500 to-brand-700', title: 'text-white', body: 'text-brand-50', eyebrow: 'text-brand-700 bg-white', chip: 'bg-white text-brand-700' },
+        deal: { wrap: 'bg-gradient-to-br from-brand-50 via-white to-brand-50', title: 'text-slate-900', body: 'text-slate-600', eyebrow: 'text-brand-700 bg-brand-100', chip: 'bg-brand-500' },
       };
 
+      function selectedStore() {
+        const checked = document.querySelector('.store-option .store-check:not(.hidden)');
+        const btn = checked ? checked.closest('.store-option') : null;
+        if (!btn) return { id: null, label: storePickerLabel?.textContent || 'Green Valley · Stockholm', initials: 'GV' };
+        const label = btn.dataset.label;
+        const initials = label.split('·')[0].trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+        return { id: btn.dataset.store, label, initials };
+      }
+
       function heroFeaturedCardMarkup() {
-        // Uses the currently selected store's first 3 products, falling back to the demo set.
-        const storeId = document.querySelector('.store-option .store-check:not(.hidden)')?.closest('.store-option')?.dataset.store;
-        const label = document.getElementById('storePickerLabel')?.textContent || 'Green Valley · Stockholm';
-        const cards = storeId
-          ? Array.from(document.querySelectorAll(`.product-card[data-store="${storeId}"]`)).slice(0, 3)
-          : Array.from(document.querySelectorAll('.product-card')).slice(0, 3);
+        const store = selectedStore();
+        const cards = Array.from(document.querySelectorAll(`.product-card[data-store="${store.id}"]`)).slice(0, 3);
         const tiles = cards.map(card => {
           const emoji = card.querySelector('span.text-5xl')?.textContent?.trim() || '🛒';
           const name = card.querySelector('h3')?.textContent?.trim() || '';
@@ -1599,8 +1554,8 @@
       <div class="relative bg-white rounded-3xl shadow-xl border border-slate-100 p-6 rotate-1">
         <div class="flex items-center justify-between mb-4"><span class="text-sm font-semibold text-slate-700">Featured store</span><span class="text-xs text-brand-600 font-medium">Open now</span></div>
         <div class="flex items-center gap-3 mb-4">
-          <div class="w-12 h-12 rounded-xl bg-brand-100 text-brand-600 grid place-items-center font-bold">GV</div>
-          <div><p class="font-semibold text-slate-900">${label}</p><p class="text-xs text-slate-500">⭐ 4.8 · 2.1 km away</p></div>
+          <div class="w-12 h-12 rounded-xl bg-brand-100 text-brand-600 grid place-items-center font-bold">${store.initials}</div>
+          <div><p class="font-semibold text-slate-900">${store.label}</p><p class="text-xs text-slate-500">⭐ 4.8 · 2.1 km away</p></div>
         </div>
         <div class="grid grid-cols-3 gap-3">${tiles}</div>
       </div>
@@ -1609,6 +1564,7 @@
 
       function heroSlideMarkup(slide, i, total) {
         const t = HERO_THEMES[slide.theme] || HERO_THEMES.brand;
+        const headingTag = i === 0 ? 'h1' : 'h2';
         const ctaBtn = (cta, primary) => {
           if (!cta) return '';
           const cls = primary
@@ -1631,12 +1587,12 @@
         const ctas = `<div class="mt-8 flex flex-wrap gap-3 ${isCentered ? 'justify-center' : ''}">${ctaBtn(slide.primaryCta, true)}${ctaBtn(slide.secondaryCta, false)}</div>`;
 
         return `
-    <div class="hero-slide absolute inset-0 transition-opacity duration-500 ease-out opacity-0 pointer-events-none ${t.wrap}"
+    <div class="hero-slide absolute inset-0 flex transition-opacity duration-500 ease-out opacity-0 pointer-events-none ${t.wrap}"
       role="group" aria-roledescription="slide" aria-label="${i + 1} of ${total}" data-index="${i}">
-      <div class="h-full grid ${isCentered ? 'grid-cols-1' : 'lg:grid-cols-2'} gap-10 items-center pb-12 sm:pb-10">
+      <div class="w-full grid ${isCentered ? 'grid-cols-1' : 'lg:grid-cols-2'} gap-10 items-center content-center pb-12 sm:pb-10">
         <div class="${leftCol}">
           ${slide.eyebrow ? `<span class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full ${t.eyebrow}">${slide.eyebrow}</span>` : ''}
-          <h1 class="mt-4 text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight ${t.title} leading-tight">${slide.title}</h1>
+          <${headingTag} class="mt-4 text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight ${t.title} leading-tight">${slide.title}</${headingTag}>
           ${slide.body ? `<p class="mt-4 text-base sm:text-lg ${t.body} ${isCentered ? 'mx-auto' : 'max-w-lg'}">${slide.body}</p>` : ''}
           ${ctas}
         </div>
@@ -1738,9 +1694,17 @@
         heroTouchX = null;
       }, { passive: true });
 
-      prefersReducedMotion.addEventListener?.('change', (e) => {
-        heroSetPaused(e.matches);
-      });
+      if (prefersReducedMotion.addEventListener) {
+        prefersReducedMotion.addEventListener('change', (e) => heroSetPaused(e.matches));
+      } else if (prefersReducedMotion.addListener) {
+        prefersReducedMotion.addListener((e) => heroSetPaused(e.matches));
+      }
+
+      // Re-render the hero when the store changes so the featured card follows the selected store.
+      function heroRefreshSlides() {
+        heroRenderSlides();
+        heroApplyVisibility();
+      }
 
       heroRenderSlides();
       heroApplyVisibility();
