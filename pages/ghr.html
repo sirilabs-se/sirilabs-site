@@ -35,20 +35,6 @@
     #catPageTree details > summary::-webkit-details-marker { display: none; }
     #catPageTree details[open] > summary .tree-chev { transform: rotate(180deg); }
     #catPageTree .tree-chev { transition: transform .15s ease; }
-    #marketplaceNav nav > div { scrollbar-width: none; }
-    #marketplaceNav nav > div::-webkit-scrollbar { display: none; }
-    #mobileCategoryOverlay button { -webkit-tap-highlight-color: transparent; }
-    @media (prefers-reduced-motion: reduce) {
-      #mobileCategoryOverlay *, #marketplaceNav * { scroll-behavior: auto !important; transition-duration: .01ms !important; }
-    }
-
-    @media (max-width: 380px) {
-      #categoryPage { padding-top: 1rem; }
-      #catPageGrid { gap: .625rem; }
-      #catPageGrid .product-card { border-radius: .875rem; }
-      #catPageGrid.list-view .product-card { gap: .75rem; }
-      #catPageGrid.list-view .product-card > div:first-child { width: 88px; height: 80px; }
-    }
 
     /* Toolbar view toggle active state */
     .view-toggle.is-active { color: #26682a; background: #f0f9f0; }
@@ -69,7 +55,7 @@
     <!-- Context bar (green) -->
     <div class="bg-brand-700 text-white">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-2 lg:grid-cols-3 items-center min-h-9 text-xs gap-2">
+        <div class="grid grid-cols-2 md:grid-cols-3 items-center h-9 text-xs gap-2">
           <div class="relative min-w-0 justify-self-start">
             <button id="storePickerBtn"
               class="inline-flex items-center gap-1.5 text-white/95 hover:text-white focus:outline-none focus:ring-2 focus:ring-white/50 rounded max-w-[260px]">
@@ -106,7 +92,7 @@
             </div>
           </div>
 
-          <p class="hidden lg:block justify-self-center text-white/85 whitespace-nowrap">🚚 Free delivery on orders over 350 kr</p>
+          <p class="hidden md:block justify-self-center text-white/85 whitespace-nowrap">🚚 Free delivery on orders over 350 kr</p>
 
           <button id="openAddress"
             class="justify-self-end inline-flex items-center gap-1.5 text-white/95 hover:text-white focus:outline-none focus:ring-2 focus:ring-white/50 rounded shrink-0 max-w-full">
@@ -119,7 +105,7 @@
             <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
           </button>
         </div>
-        <div class="lg:hidden pb-1.5 -mt-0.5">
+        <div class="md:hidden pb-1.5 -mt-0.5">
           <p class="text-white/80 text-[11px] text-center whitespace-nowrap">🚚 Free delivery over 350 kr</p>
         </div>
       </div>
@@ -135,7 +121,7 @@
           <span class="font-extrabold text-lg tracking-tight text-slate-900">Grocery<span class="text-brand-500">Hub</span></span>
         </a>
 
-        <div class="hidden lg:flex flex-1 max-w-2xl mx-2">
+        <div class="hidden md:flex flex-1 max-w-2xl mx-2">
           <div class="relative w-full">
             <svg class="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
             <input type="text" placeholder="Search products…"
@@ -148,7 +134,7 @@
         </div>
 
         <div class="flex items-center gap-2 shrink-0 ml-auto md:ml-0">
-          <div class="relative hidden lg:block">
+          <div class="relative hidden md:block">
             <button id="langBtn"
               class="inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:bg-brand-500 hover:text-white px-3 py-2 rounded-full transition focus:outline-none focus:ring-2 focus:ring-brand-400">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 010 18M12 3a15 15 0 000 18" /></svg>
@@ -162,14 +148,9 @@
           </div>
 
           <button id="openSignIn"
-            class="hidden lg:inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 hover:bg-brand-500 hover:text-white px-3 py-2 rounded-full transition focus:outline-none focus:ring-2 focus:ring-brand-400">
+            class="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 hover:bg-brand-500 hover:text-white px-3 py-2 rounded-full transition focus:outline-none focus:ring-2 focus:ring-brand-400">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
             Sign in
-          </button>
-
-          <button id="openSignInMobile" type="button" aria-label="Sign in" title="Sign in"
-            class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-full text-slate-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-400">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
           </button>
 
           <button id="openCart"
@@ -180,20 +161,14 @@
               class="absolute -top-0.5 -right-0.5 sm:static sm:ml-1 inline-grid place-items-center w-5 h-5 rounded-full bg-brand-500 text-white group-hover:bg-white group-hover:text-brand-600 text-[10px] font-bold transition">3</span>
           </button>
 
-          <div class="relative lg:hidden">
-            <button id="langBtnMobile" type="button" aria-label="Choose language" aria-expanded="false"
-              class="inline-flex items-center justify-center min-w-9 h-9 px-2 rounded-full text-xs font-semibold text-slate-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-400">
-              <span id="langLabelMobile">EN</span>
-            </button>
-            <div id="langDropdownMobile" class="hidden absolute right-0 mt-2 w-36 bg-white rounded-xl shadow-xl border border-slate-200 py-1 z-50 text-slate-700">
-              <button data-lang="en" data-code="EN" data-full="English" class="lang-option-mobile w-full text-left px-3 py-2 text-sm font-medium hover:bg-slate-50 flex items-center justify-between">English <span class="lang-check-mobile text-brand-500">✓</span></button>
-              <button data-lang="sv" data-code="SV" data-full="Svenska" class="lang-option-mobile w-full text-left px-3 py-2 text-sm font-medium hover:bg-slate-50 flex items-center justify-between">Svenska <span class="lang-check-mobile text-brand-500 hidden">✓</span></button>
-            </div>
-          </div>
+          <button id="openMobileMenu"
+            class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full text-slate-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+          </button>
         </div>
       </div>
 
-      <div class="lg:hidden pb-3">
+      <div class="md:hidden pb-3">
         <div class="relative">
           <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
           <input type="text" placeholder="Search products…" class="w-full h-10 pl-10 pr-4 rounded-full border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400" />
@@ -204,28 +179,38 @@
     <!-- ============ CATEGORY MENU BAR: direct category links ============ -->
     <div id="marketplaceNav" class="relative border-t border-slate-100 bg-white">
       <nav aria-label="Main navigation" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="hidden xl:flex items-center gap-1 h-11 overflow-x-auto no-scrollbar whitespace-nowrap">
+        <div class="hidden md:flex items-center gap-1 h-11">
           <button id="allCategoriesBtn" type="button"
-            class="cat-bar-link inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900 hover:bg-brand-50 hover:text-brand-700 px-3 py-2 rounded-full transition focus:outline-none focus:ring-2 focus:ring-brand-400">
+            class="cat-bar-link shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900 hover:bg-brand-50 hover:text-brand-700 px-3 py-2 rounded-full transition focus:outline-none focus:ring-2 focus:ring-brand-400">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
             All Categories
           </button>
           <span class="w-px h-5 bg-slate-200 mx-1"></span>
-          <div id="categoryBarLinks" class="flex items-center gap-0.5"></div>
+          <div id="catArea" class="flex-1 min-w-0 flex items-center gap-0.5">
+            <div id="categoryBarLinks" class="flex items-center gap-0.5"></div>
+            <div id="catMore" class="relative hidden shrink-0">
+              <button id="catMoreBtn" type="button" aria-expanded="false" aria-controls="catMoreMenu"
+                class="cat-bar-link inline-flex items-center gap-1 text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700 px-3 py-2 rounded-full whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-brand-400">More <span aria-hidden="true">▾</span></button>
+              <div id="catMoreMenu" class="hidden absolute right-0 top-full mt-2 w-52 bg-white rounded-xl shadow-xl border border-slate-200 p-1 z-50"></div>
+            </div>
+          </div>
           <span class="w-px h-5 bg-slate-200 mx-1"></span>
-          <a href="#products" data-menu-collection="deals" class="text-sm font-semibold text-brand-600 hover:text-brand-700 px-2.5 py-2 rounded-full hover:bg-brand-50">Weekly Deals</a>
-          <a href="#products" data-menu-collection="organic" class="text-sm font-medium text-slate-600 hover:text-brand-600 px-2.5 py-2 rounded-full hover:bg-brand-50">Organic</a>
+          <a href="#products" data-menu-collection="deals" class="shrink-0 whitespace-nowrap text-sm font-semibold text-brand-600 hover:text-brand-700 px-2.5 py-2 rounded-full hover:bg-brand-50">Weekly Deals</a>
+          <a href="#products" data-menu-collection="organic" class="shrink-0 whitespace-nowrap text-sm font-medium text-slate-600 hover:text-brand-600 px-2.5 py-2 rounded-full hover:bg-brand-50">Organic</a>
         </div>
 
-        <div class="xl:hidden -mx-4 px-4 flex items-center gap-2 h-11 overflow-x-auto no-scrollbar whitespace-nowrap overscroll-x-contain">
-          <button id="mobileAllCategoriesBtn" type="button" aria-haspopup="dialog" aria-controls="mobileCategoryOverlay"
-            class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900 shrink-0 bg-slate-100 px-3 py-1.5 rounded-full">
+        <div class="md:hidden relative -mx-4">
+        <div id="chipFade" class="hidden pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-white to-transparent"></div>
+        <div id="chipRow" class="px-4 flex items-center gap-2 h-11 overflow-x-auto no-scrollbar whitespace-nowrap">
+          <button id="mobileAllCategoriesBtn" type="button"
+            class="cat-bar-link inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900 shrink-0 bg-slate-100 px-3 py-1.5 rounded-full">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
             All Categories
           </button>
-          <div id="mobileCategoryBarLinks" class="flex items-center gap-1.5 shrink-0"></div>
+          <div id="mobileCategoryBarLinks" class="flex items-center gap-1.5"></div>
           <a href="#products" data-menu-collection="deals" class="text-sm font-semibold text-brand-600 shrink-0 px-2">Weekly Deals</a>
           <a href="#products" data-menu-collection="organic" class="text-sm font-medium text-slate-600 shrink-0 px-2">Organic</a>
+        </div>
         </div>
       </nav>
     </div>
@@ -234,11 +219,11 @@
   <!-- Out-of-zone warning banner -->
   <div id="zoneBanner" class="hidden bg-amber-50 border-b border-amber-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-wrap items-center gap-2 sm:gap-3 py-2.5 text-xs sm:text-sm text-amber-900">
+      <div class="flex items-center gap-3 py-2.5 text-sm text-amber-900">
         <svg class="w-5 h-5 text-amber-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" /></svg>
         <span id="zoneBannerText" class="flex-1">Your delivery address isn't in this store's delivery area.</span>
-        <button id="zoneBannerChangeAddr" class="inline-flex items-center h-8 px-2.5 sm:px-3 rounded-full bg-white border border-amber-300 text-amber-900 text-[10px] sm:text-xs font-semibold hover:bg-amber-100 transition">Change address</button>
-        <button id="zoneBannerSwitchStore" class="inline-flex items-center h-8 px-2.5 sm:px-3 rounded-full bg-white border border-amber-300 text-amber-900 text-[10px] sm:text-xs font-semibold hover:bg-amber-100 transition">Switch store</button>
+        <button id="zoneBannerChangeAddr" class="hidden sm:inline-flex items-center h-8 px-3 rounded-full bg-white border border-amber-300 text-amber-900 text-xs font-semibold hover:bg-amber-100 transition">Change address</button>
+        <button id="zoneBannerSwitchStore" class="hidden sm:inline-flex items-center h-8 px-3 rounded-full bg-white border border-amber-300 text-amber-900 text-xs font-semibold hover:bg-amber-100 transition">Switch store</button>
         <button id="zoneBannerDismiss" class="w-8 h-8 rounded-full hover:bg-amber-100 grid place-items-center text-amber-700" title="Dismiss">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
         </button>
@@ -248,8 +233,8 @@
 
   <!-- ============ HERO (carousel) ============ -->
   <section id="heroSection" aria-label="Announcements" class="relative overflow-hidden bg-gradient-to-br from-brand-50 via-white to-slate-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 lg:py-16">
-      <div id="heroCarousel" role="region" aria-roledescription="carousel" aria-label="Announcements" class="relative min-h-[340px] sm:min-h-[380px] lg:min-h-[480px]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-16">
+      <div id="heroCarousel" role="region" aria-roledescription="carousel" aria-label="Announcements" class="relative min-h-[420px] lg:min-h-[480px]">
         <div id="heroSlides" class="absolute inset-0"></div>
         <div class="absolute bottom-3 left-1/2 -translate-x-1/2 sm:left-auto sm:right-4 sm:translate-x-0 z-10 flex items-center gap-1.5 bg-white/80 backdrop-blur rounded-full px-2 py-1.5 shadow-sm border border-slate-200">
           <button id="heroPrev" type="button" aria-label="Previous slide" class="hidden sm:grid w-8 h-8 rounded-full hover:bg-slate-100 text-slate-700 place-items-center focus:outline-none focus:ring-2 focus:ring-brand-400">
@@ -283,25 +268,25 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-8">
       <!-- Left rail: category tree -->
-      <aside class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 h-fit lg:sticky lg:top-36">
+      <aside class="bg-white rounded-2xl border border-slate-200 p-4 h-fit">
         <h2 class="text-base font-bold text-slate-900 mb-3">Categories</h2>
-        <div id="catPageTree" class="space-y-1 max-h-56 overflow-y-auto overscroll-contain lg:max-h-none lg:overflow-visible"></div>
+        <div id="catPageTree" class="space-y-1"></div>
       </aside>
 
       <!-- Main column -->
       <div>
         <!-- Banner slot (optional — replace inner markup with an <img> or remove this wrapper) -->
         <div id="categoryBanner" class="mb-6">
-          <div class="h-28 sm:h-44 rounded-2xl border border-dashed border-slate-300 bg-white/60 grid place-items-center text-slate-400 text-sm">
+          <div class="h-36 sm:h-44 rounded-2xl border border-dashed border-slate-300 bg-white/60 grid place-items-center text-slate-400 text-sm">
             Banner slot — drop a category image here
           </div>
         </div>
 
         <!-- Toolbar row -->
-        <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 sm:gap-4 mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
           <p class="text-sm text-slate-600"><span id="catResultCount" class="font-semibold text-slate-900">0</span> Products found</p>
 
-          <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <div class="flex items-center gap-2">
             <!-- View toggles (grid 3 / grid 4 / list) -->
             <div class="flex items-center gap-1 bg-white border border-slate-200 rounded-lg p-1">
               <button type="button" data-view="grid3" class="view-toggle w-8 h-8 rounded-md grid place-items-center text-slate-500 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-400" aria-label="Grid view">
@@ -315,13 +300,13 @@
               </button>
             </div>
 
-            <select id="catShowSelect" class="flex-1 sm:flex-none min-w-0 text-xs sm:text-sm bg-white border border-slate-200 rounded-lg px-2 sm:px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-400">
+            <select id="catShowSelect" class="text-sm bg-white border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-400">
               <option value="24">Show: 24</option>
               <option value="50" selected>Show: 50</option>
               <option value="100">Show: 100</option>
             </select>
 
-            <select id="catSortSelect" class="flex-1 sm:flex-none min-w-0 text-xs sm:text-sm bg-white border border-slate-200 rounded-lg px-2 sm:px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-400">
+            <select id="catSortSelect" class="text-sm bg-white border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-400">
               <option value="featured">Sort by: Featured</option>
               <option value="price-asc">Price: Low to High</option>
               <option value="price-desc">Price: High to Low</option>
@@ -1147,35 +1132,45 @@
     </div>
   </footer>
 
-  <!-- MOBILE CATEGORY BROWSER (opened from All Categories on compact screens) -->
-  <div id="mobileCategoryOverlay" class="hidden fixed inset-0 z-[70] bg-white" role="dialog" aria-modal="true" aria-labelledby="mobileCategoryTitle">
-    <div class="h-full flex flex-col">
-      <div class="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-slate-200 shadow-sm">
-        <div class="min-w-0">
-          <h2 id="mobileCategoryTitle" class="text-lg font-bold text-slate-900">All Categories</h2>
-          <p id="mobileCategoryStore" class="text-xs text-slate-500 mt-0.5 truncate">Browse products in your selected store</p>
-        </div>
-        <button id="closeMobileCategories" type="button" aria-label="Close categories" class="w-10 h-10 shrink-0 rounded-full hover:bg-slate-100 grid place-items-center text-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-400">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-        </button>
-      </div>
-      <div class="px-4 sm:px-6 py-3 border-b border-slate-100">
-        <button id="mobileViewAllProducts" type="button" class="w-full flex items-center justify-between gap-3 rounded-xl bg-brand-50 border border-brand-100 px-4 py-3 text-left text-sm font-semibold text-brand-700 hover:bg-brand-100 focus:outline-none focus:ring-2 focus:ring-brand-400">
-          <span class="flex items-center gap-2"><span aria-hidden="true">🛒</span> View all products</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" /></svg>
-        </button>
-        <div class="grid grid-cols-2 gap-2 mt-2">
-          <button type="button" data-mobile-collection="deals" class="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50">🏷 Weekly Deals</button>
-          <button type="button" data-mobile-collection="organic" class="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-brand-50">🌿 Organic</button>
-        </div>
-      </div>
-      <div class="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-6 py-3">
-        <p class="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-2">Shop by category</p>
-        <div id="mobileCategoryGroups" class="divide-y divide-slate-100"></div>
-      </div>
-      <div class="px-4 sm:px-6 py-3 border-t border-slate-200 text-xs text-slate-500">Products shown are available from the selected store.</div>
+  <!-- MOBILE DRAWER -->
+  <div id="mobileMenuBackdrop" class="hidden fixed inset-0 bg-slate-900/40 z-50"></div>
+  <aside id="mobileMenu" class="fixed top-0 left-0 h-full w-80 max-w-[85vw] bg-white shadow-2xl z-50 -translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200">
+      <span class="font-extrabold text-lg tracking-tight text-slate-900">Grocery<span class="text-brand-500">Hub</span></span>
+      <button id="closeMobileMenu" class="w-9 h-9 rounded-full hover:bg-slate-100 grid place-items-center text-slate-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+      </button>
     </div>
-  </div>
+    <div class="flex-1 overflow-y-auto">
+      <nav aria-label="Menu" class="p-2">
+        <button type="button" id="drawerAll" class="w-full flex items-center px-3 py-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">All categories</button>
+        <div id="drawerCats"></div>
+        <div class="my-2 border-t border-slate-100"></div>
+        <a href="#products" data-menu-collection="deals" class="flex items-center px-3 py-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">Weekly Deals</a>
+        <a href="#products" data-menu-collection="organic" class="flex items-center px-3 py-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">Organic</a>
+        <button type="button" id="drawerOrders" class="w-full justify-between flex items-center px-3 py-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">My Orders <span class="text-xs text-slate-400">Sign in to view</span></button>
+      </nav>
+      <div class="px-4 py-3 border-t border-slate-100">
+        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">Language</p>
+        <div class="relative">
+          <button id="langBtnMobile" class="w-full flex items-center justify-between text-sm font-medium text-slate-800 bg-slate-50 border border-slate-200 rounded-full px-4 py-2.5">
+            <span class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 010 18M12 3a15 15 0 000 18" /></svg>
+              <span id="langLabelMobile">English</span>
+            </span>
+            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+          </button>
+          <div id="langDropdownMobile" class="hidden mt-1 bg-white rounded-xl shadow-xl border border-slate-200 py-1 text-slate-700">
+            <button data-lang="en" data-code="EN" data-full="English" class="lang-option-mobile w-full text-left px-3 py-2 text-sm font-medium hover:bg-slate-50 flex items-center justify-between">English <span class="lang-check-mobile text-brand-500">✓</span></button>
+            <button data-lang="sv" data-code="SV" data-full="Svenska" class="lang-option-mobile w-full text-left px-3 py-2 text-sm font-medium hover:bg-slate-50 flex items-center justify-between">Svenska <span class="lang-check-mobile text-brand-500 hidden">✓</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="p-4 border-t border-slate-200">
+      <button id="mobileSignIn" class="w-full bg-brand-500 hover:bg-brand-600 text-white font-semibold py-3 rounded-full shadow-md shadow-brand-200 transition">Sign in</button>
+    </div>
+  </aside>
 
   <!-- CART DRAWER -->
   <div id="cartBackdrop" class="hidden fixed inset-0 bg-slate-900/40 z-50"></div>
@@ -1432,12 +1427,30 @@
         backdrop.classList.add('hidden');
         document.body.style.overflow = '';
       }
+      function openLeftDrawer(drawer, backdrop) {
+        drawer.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+      function closeLeftDrawer(drawer, backdrop) {
+        drawer.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+
       // ---------------- CART DRAWER ----------------
       const cartDrawer = document.getElementById('cartDrawer');
       const cartBackdrop = document.getElementById('cartBackdrop');
       document.getElementById('openCart').onclick = () => { renderCart(); openDrawer(cartDrawer, cartBackdrop); };
       document.getElementById('closeCart').onclick = () => closeDrawer(cartDrawer, cartBackdrop);
       cartBackdrop.onclick = () => closeDrawer(cartDrawer, cartBackdrop);
+
+      // ---------------- MOBILE MENU ----------------
+      const mobileMenu = document.getElementById('mobileMenu');
+      const mobileMenuBackdrop = document.getElementById('mobileMenuBackdrop');
+      document.getElementById('openMobileMenu').onclick = () => openLeftDrawer(mobileMenu, mobileMenuBackdrop);
+      document.getElementById('closeMobileMenu').onclick = () => closeLeftDrawer(mobileMenu, mobileMenuBackdrop);
+      mobileMenuBackdrop.onclick = () => closeLeftDrawer(mobileMenu, mobileMenuBackdrop);
 
       // ---------------- FULL CART PAGE ----------------
       const cartPage = document.getElementById('cartPage');
@@ -1565,9 +1578,9 @@
       function openSignIn() { signInModal.classList.remove('hidden'); document.body.style.overflow = 'hidden'; }
       function closeSignIn() { signInModal.classList.add('hidden'); document.body.style.overflow = ''; }
       document.getElementById('openSignIn').onclick = openSignIn;
-      document.getElementById('openSignInMobile').onclick = openSignIn;
       document.getElementById('ctaSignIn').onclick = openSignIn;
       document.getElementById('ctaSignUp').onclick = openSignIn;
+      document.getElementById('mobileSignIn').onclick = () => { closeLeftDrawer(mobileMenu, mobileMenuBackdrop); openSignIn(); };
       signInModal.querySelectorAll('[data-close-modal]').forEach(el => el.onclick = closeSignIn);
 
       const tabPassword = document.getElementById('tabPassword');
@@ -1615,13 +1628,12 @@
         });
       }
       if (langBtnMobile) {
-        langBtnMobile.onclick = (e) => { e.stopPropagation(); langDropdownMobile.classList.toggle('hidden'); langBtnMobile.setAttribute('aria-expanded', String(!langDropdownMobile.classList.contains('hidden'))); };
-        document.addEventListener('click', (e) => { if (!langDropdownMobile.contains(e.target) && !langBtnMobile.contains(e.target)) { langDropdownMobile.classList.add('hidden'); langBtnMobile.setAttribute('aria-expanded', 'false'); } });
+        langBtnMobile.onclick = (e) => { e.stopPropagation(); langDropdownMobile.classList.toggle('hidden'); };
       }
 
       function setLanguage(code, fullName) {
         if (langLabel) langLabel.textContent = code;
-        if (langLabelMobile) langLabelMobile.textContent = code;
+        if (langLabelMobile) langLabelMobile.textContent = fullName;
         document.querySelectorAll('.lang-check, .lang-check-mobile').forEach(c => c.classList.add('hidden'));
         const langKey = code === 'EN' ? 'en' : 'sv';
         const dCheck = document.querySelector(`.lang-option[data-lang="${langKey}"] .lang-check`);
@@ -1974,12 +1986,6 @@
       const mobileBarLinks = document.getElementById('mobileCategoryBarLinks');
       const allBtn = document.getElementById('allCategoriesBtn');
       const mobileAllBtn = document.getElementById('mobileAllCategoriesBtn');
-      const mobileCategoryOverlay = document.getElementById('mobileCategoryOverlay');
-      const mobileCategoryGroups = document.getElementById('mobileCategoryGroups');
-      const mobileCategoryStore = document.getElementById('mobileCategoryStore');
-      const closeMobileCategoriesBtn = document.getElementById('closeMobileCategories');
-      const mobileViewAllProductsBtn = document.getElementById('mobileViewAllProducts');
-      let mobileCategoryReturnFocus = null;
 
       const bcLeaf = document.getElementById('bcLeaf');
       const catPageTree = document.getElementById('catPageTree');
@@ -2028,101 +2034,13 @@
         return p.querySelector('h3')?.textContent?.trim() || '';
       }
 
-      // ---------------- MOBILE CATEGORY BROWSER ----------------
-      function renderMobileCategoryBrowser() {
-        const available = new Set(storeProducts().map(p => p.dataset.category));
-        const categories = taxonomy.filter(c => available.has(c.name));
-        mobileCategoryStore.textContent = `Available at ${currentStoreName()}`;
-        mobileCategoryGroups.innerHTML = categories.map((c, index) => {
-          const subs = categorySubs(c.name);
-          const hasSubs = subs.length > 0;
-          return `
-            <section class="py-1" data-mobile-cat-section="${c.name}">
-              <div class="flex items-center gap-2 min-h-14">
-                <button type="button" data-mobile-cat="${c.name}" class="flex-1 min-w-0 flex items-center gap-3 py-3 text-left rounded-lg hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-300">
-                  <span class="w-9 h-9 shrink-0 rounded-xl bg-brand-50 grid place-items-center text-xl" aria-hidden="true">${c.icon}</span>
-                  <span class="font-semibold text-sm text-slate-800">${c.name}</span>
-                  <span class="ml-auto text-xs text-slate-400">${categoryProducts(c.name).length}</span>
-                </button>
-                ${hasSubs ? `<button type="button" data-mobile-expand="${c.name}" aria-label="Show ${c.name} subcategories" aria-expanded="false" class="w-10 h-10 shrink-0 grid place-items-center rounded-full text-slate-500 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-300"><svg class="w-4 h-4 transition-transform" data-expand-icon="${c.name}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg></button>` : ''}
-              </div>
-              ${hasSubs ? `<div data-mobile-subs="${c.name}" class="hidden ml-12 pb-2 space-y-1">${subs.map(sub => `<button type="button" data-mobile-sub-cat="${c.name}" data-mobile-sub="${sub}" class="block w-full text-left px-3 py-2 rounded-lg text-sm text-slate-600 hover:text-brand-700 hover:bg-brand-50">${sub}<span class="float-right text-xs text-slate-400">${storeProducts().filter(p => p.dataset.category === c.name && (p.dataset.subcategory || '').trim() === sub).length}</span></button>`).join('')}</div>` : ''}
-            </section>`;
-        }).join('');
-
-        mobileCategoryGroups.querySelectorAll('[data-mobile-cat]').forEach(btn => btn.addEventListener('click', () => {
-          closeMobileCategoryBrowser();
-          goToCategory(btn.dataset.mobileCat, null);
-        }));
-        mobileCategoryGroups.querySelectorAll('[data-mobile-expand]').forEach(btn => btn.addEventListener('click', () => {
-          const name = btn.dataset.mobileExpand;
-          const subs = mobileCategoryGroups.querySelector(`[data-mobile-subs="${name}"]`);
-          const expanded = btn.getAttribute('aria-expanded') === 'true';
-          btn.setAttribute('aria-expanded', String(!expanded));
-          subs.classList.toggle('hidden', expanded);
-          mobileCategoryGroups.querySelector(`[data-expand-icon="${name}"]`).classList.toggle('rotate-180', !expanded);
-        }));
-        mobileCategoryGroups.querySelectorAll('[data-mobile-sub-cat]').forEach(btn => btn.addEventListener('click', () => {
-          closeMobileCategoryBrowser();
-          goToCategory(btn.dataset.mobileSubCat, btn.dataset.mobileSub);
-        }));
-      }
-
-      function openMobileCategoryBrowser() {
-        renderMobileCategoryBrowser();
-        mobileCategoryReturnFocus = document.activeElement;
-        mobileCategoryOverlay.classList.remove('hidden');
-        mobileAllBtn.setAttribute('aria-expanded', 'true');
-        document.body.style.overflow = 'hidden';
-        closeMobileCategoriesBtn.focus();
-      }
-      function closeMobileCategoryBrowser() {
-        mobileCategoryOverlay.classList.add('hidden');
-        mobileAllBtn.setAttribute('aria-expanded', 'false');
-        document.body.style.overflow = '';
-        if (mobileCategoryReturnFocus && typeof mobileCategoryReturnFocus.focus === 'function') mobileCategoryReturnFocus.focus();
-      }
-      closeMobileCategoriesBtn.addEventListener('click', closeMobileCategoryBrowser);
-      mobileViewAllProductsBtn.addEventListener('click', () => {
-        closeMobileCategoryBrowser();
-        goToAllCategories();
-      });
-      document.querySelectorAll('[data-mobile-collection]').forEach(btn => btn.addEventListener('click', () => {
-        const collection = btn.dataset.mobileCollection;
-        closeMobileCategoryBrowser();
-        state.collection = collection;
-        showHome();
-        applyHomeFilters();
-        document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
-      }));
-      document.addEventListener('keydown', (e) => {
-        if (mobileCategoryOverlay.classList.contains('hidden')) return;
-        if (e.key === 'Escape') {
-          e.preventDefault();
-          closeMobileCategoryBrowser();
-          return;
-        }
-        if (e.key === 'Tab') {
-          const focusable = [...mobileCategoryOverlay.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')]
-            .filter(el => el.offsetParent !== null);
-          if (!focusable.length) return;
-          const first = focusable[0];
-          const last = focusable[focusable.length - 1];
-          if (e.shiftKey && document.activeElement === first) {
-            e.preventDefault(); last.focus();
-          } else if (!e.shiftKey && document.activeElement === last) {
-            e.preventDefault(); first.focus();
-          }
-        }
-      });
-
       // ---------------- BAR LINKS ----------------
       function renderBarLinks() {
         const available = new Set(storeProducts().map(p => p.dataset.category));
         const categories = taxonomy.filter(c => available.has(c.name));
 
         barLinks.innerHTML = categories.map(c => `
-          <button type="button" class="cat-bar-link inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700 px-3 py-2 rounded-full transition focus:outline-none focus:ring-2 focus:ring-brand-400"
+          <button type="button" class="cat-bar-link shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700 px-3 py-2 rounded-full transition focus:outline-none focus:ring-2 focus:ring-brand-400"
             data-cat="${c.name}">
             <span class="text-base leading-none" aria-hidden="true">${c.icon}</span>${c.name}
           </button>`).join('');
@@ -2139,8 +2057,10 @@
           });
         });
 
-        renderMobileCategoryBrowser();
-        syncBarActive();
+        renderDrawerCats();
+    syncBarActive();
+    fitBar();
+    updateChipFade();
       }
 
       function syncBarActive() {
@@ -2153,6 +2073,8 @@
           btn.classList.toggle('is-active', isCatPage && btn.dataset.cat === state.category);
         });
         mobileAllBtn.classList.toggle('is-active', state.page === 'category' && !state.category);
+    markMore();
+    revealActiveChip();
       }
 
       // ---------------- PAGE VISIBILITY ----------------
@@ -2346,7 +2268,7 @@
 
       // ---------------- BAR BUTTONS ----------------
       allBtn.addEventListener('click', goToAllCategories);
-      mobileAllBtn.addEventListener('click', openMobileCategoryBrowser);
+      mobileAllBtn.addEventListener('click', goToAllCategories);
 
       // Breadcrumb home/shop
       document.querySelectorAll('#breadcrumbs [data-bc]').forEach(a => {
@@ -2389,6 +2311,111 @@
           applyHomeFilters();
         }
       };
+
+  // ---------------- RESPONSIVE MENU ----------------
+  const catArea = document.getElementById('catArea');
+  const catMore = document.getElementById('catMore');
+  const catMoreBtn = document.getElementById('catMoreBtn');
+  const catMoreMenu = document.getElementById('catMoreMenu');
+  const chipRow = document.getElementById('chipRow');
+  const chipFade = document.getElementById('chipFade');
+  const drawerCats = document.getElementById('drawerCats');
+  const closeMenu = () => document.getElementById('closeMobileMenu').click();
+
+  function setMore(open) {
+    catMoreMenu.classList.toggle('hidden', !open);
+    catMoreBtn.setAttribute('aria-expanded', String(open));
+  }
+  function markMore() {
+    catMoreBtn.classList.toggle('is-active', !!barLinks.querySelector('.hidden.is-active'));
+  }
+  // Show as many categories as fit; the rest go into "More"
+  function fitBar() {
+    const links = [...barLinks.children];
+    links.forEach(l => l.classList.remove('hidden'));
+    catMore.classList.add('hidden');
+    setMore(false);
+    const width = catArea.clientWidth;
+    if (!width) return; // bar is hidden on phones
+    let overflow = [];
+    if (barLinks.scrollWidth > width) {
+      catMore.classList.remove('hidden');
+      let used = catMore.offsetWidth;
+      let full = false;
+      links.forEach(l => {
+        used += l.offsetWidth + 2;
+        if (used > width) full = true;
+        if (full) overflow.push(l);
+      });
+      overflow.forEach(l => l.classList.add('hidden'));
+    }
+    catMoreMenu.innerHTML = overflow.map(l =>
+      `<button type="button" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700" data-more="${l.dataset.cat}">${l.textContent.trim()}</button>`
+    ).join('');
+    markMore();
+  }
+  catMoreBtn.addEventListener('click', () => setMore(catMoreMenu.classList.contains('hidden')));
+  catMoreMenu.addEventListener('click', e => {
+    const item = e.target.closest('[data-more]');
+    if (item) { setMore(false); goToCategory(item.dataset.more); }
+  });
+  document.addEventListener('click', e => { if (!catMore.contains(e.target)) setMore(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') setMore(false); });
+
+  function updateChipFade() {
+    chipFade.classList.toggle('hidden', chipRow.scrollLeft + chipRow.clientWidth >= chipRow.scrollWidth - 2);
+  }
+  function revealActiveChip() {
+    const chip = chipRow.querySelector('.is-active');
+    if (!chip || !chipRow.clientWidth) return;
+    const c = chip.getBoundingClientRect(), r = chipRow.getBoundingClientRect();
+    if (c.left < r.left || c.right > r.right) chipRow.scrollLeft += c.left - r.left - 16;
+    updateChipFade();
+  }
+  chipRow.addEventListener('scroll', updateChipFade, { passive: true });
+
+  function renderDrawerCats() {
+    const row = 'w-full text-left px-3 py-2.5 rounded-xl text-sm text-slate-700 hover:bg-slate-50';
+    const available = new Set(storeProducts().map(p => p.dataset.category));
+    drawerCats.innerHTML = taxonomy.filter(c => available.has(c.name)).map(c => {
+      const subs = categorySubs(c.name);
+      const label = `<span aria-hidden="true">${c.icon}</span> ${c.name}`;
+      if (!subs.length) return `<button type="button" class="${row} font-medium" data-d-cat="${c.name}">${label}</button>`;
+      return `<details><summary class="${row} font-medium cursor-pointer flex justify-between"><span>${label}</span><span aria-hidden="true">▾</span></summary>
+        <div class="pl-7">
+          <button type="button" class="${row}" data-d-cat="${c.name}">All ${c.name}</button>
+          ${subs.map(sub => `<button type="button" class="${row}" data-d-cat="${c.name}" data-d-sub="${sub}">${sub}</button>`).join('')}
+        </div></details>`;
+    }).join('');
+  }
+  drawerCats.addEventListener('click', e => {
+    const item = e.target.closest('[data-d-cat]');
+    if (!item) return;
+    closeMenu();
+    goToCategory(item.dataset.dCat, item.dataset.dSub || null);
+  });
+  document.getElementById('drawerAll').addEventListener('click', () => { closeMenu(); goToAllCategories(); });
+  document.getElementById('drawerOrders').addEventListener('click', () => {
+    closeMenu();
+    document.getElementById('openSignIn').click();
+  });
+  document.querySelectorAll('#mobileMenu [data-menu-collection]').forEach(a => a.addEventListener('click', closeMenu));
+  window.matchMedia('(min-width: 768px)').addEventListener?.('change', e => {
+    if (e.matches && !document.getElementById('mobileMenu').classList.contains('-translate-x-full')) closeMenu();
+  });
+
+  // Logo returns home
+  document.querySelector('header a[href="#"]').addEventListener('click', e => {
+    e.preventDefault();
+    state.collection = 'all';
+    showHome();
+  });
+
+  // Re-fit on resize, rotation and once the web font has loaded
+  const refit = () => { fitBar(); updateChipFade(); };
+  if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(refit)).observe(document.getElementById('marketplaceNav'));
+  else window.addEventListener('resize', refit);
+  document.fonts?.ready.then(refit);
 
       // ---------------- INIT ----------------
       renderBarLinks();
