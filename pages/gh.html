@@ -1,0 +1,2317 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GroceryHub — Fresh groceries from local stores</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0f9f0', 100: '#dcf0dc', 200: '#b8e0b8', 300: '#8bc98b', 400: '#5aad5a',
+              500: '#2e7d32', 600: '#26682a', 700: '#1f5322', 800: '#18401b', 900: '#123014',
+            },
+          },
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Active category link in bar */
+    .cat-bar-link.is-active { color: #26682a; background: #f0f9f0; }
+
+    /* Category page left tree */
+    #catPageTree details > summary::-webkit-details-marker { display: none; }
+    #catPageTree details[open] > summary .tree-chev { transform: rotate(180deg); }
+    #catPageTree .tree-chev { transition: transform .15s ease; }
+
+    /* Toolbar view toggle active state */
+    .view-toggle.is-active { color: #26682a; background: #f0f9f0; }
+
+    /* Grid / list toggle for product grid */
+    #catPageGrid.list-view { display: block; }
+    #catPageGrid.list-view .product-card { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+    #catPageGrid.list-view .product-card > div:first-child { width: 120px; height: 90px; flex-shrink: 0; }
+    #catPageGrid.list-view .product-card > div:last-child { flex: 1; padding: 0; }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- ============ HEADER ============ -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+
+    <!-- Context bar (green) -->
+    <div class="bg-brand-700 text-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-2 md:grid-cols-3 items-center h-9 text-xs gap-2">
+          <div class="relative min-w-0 justify-self-start">
+            <button id="storePickerBtn"
+              class="inline-flex items-center gap-1.5 text-white/95 hover:text-white focus:outline-none focus:ring-2 focus:ring-white/50 rounded max-w-[260px]">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9l1.5-5h15L21 9M4 9v11h16V9M9 20v-6h6v6" />
+              </svg>
+              <span class="hidden sm:inline text-white/70">Store:</span>
+              <span id="storePickerLabel" class="font-semibold text-white truncate">Green Valley · Stockholm</span>
+              <svg id="storePickerChevron" class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div id="storeDropdown"
+              class="hidden absolute left-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-slate-200 p-2 z-50 text-slate-700">
+              <p class="px-3 pt-1 pb-2 text-xs font-semibold text-slate-400 uppercase tracking-wide">Choose a store</p>
+              <button data-store="green-valley" data-label="Green Valley · Stockholm" data-city="Stockholm"
+                class="store-option w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-50 text-left">
+                <span class="w-8 h-8 rounded-lg bg-brand-100 text-brand-600 grid place-items-center text-[11px] font-bold">GV</span>
+                <span class="flex-1"><span class="block text-sm font-semibold text-slate-900">Green Valley Grocers</span><span class="block text-xs text-slate-500">Stockholm · 2.1 km · Open</span></span>
+                <svg class="w-4 h-4 text-brand-500 store-check" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 010 1.4l-8 8a1 1 0 01-1.4 0l-4-4a1 1 0 111.4-1.4L8 12.6l7.3-7.3a1 1 0 011.4 0z" clip-rule="evenodd" /></svg>
+              </button>
+              <button data-store="linkoping" data-label="Green Valley · Linköping" data-city="Linköping"
+                class="store-option w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-50 text-left">
+                <span class="w-8 h-8 rounded-lg bg-brand-100 text-brand-600 grid place-items-center text-[11px] font-bold">GV</span>
+                <span class="flex-1"><span class="block text-sm font-semibold text-slate-900">Green Valley Grocers</span><span class="block text-xs text-slate-500">Linköping · 3.4 km · Open</span></span>
+                <svg class="w-4 h-4 text-brand-500 store-check hidden" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 010 1.4l-8 8a1 1 0 01-1.4 0l-4-4a1 1 0 111.4-1.4L8 12.6l7.3-7.3a1 1 0 011.4 0z" clip-rule="evenodd" /></svg>
+              </button>
+              <button data-store="organic-corner" data-label="Organic Corner · Stockholm" data-city="Stockholm"
+                class="store-option w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-50 text-left">
+                <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 grid place-items-center text-[11px] font-bold">OC</span>
+                <span class="flex-1"><span class="block text-sm font-semibold text-slate-900">Organic Corner</span><span class="block text-xs text-slate-500">Stockholm · 1.2 km · Open</span></span>
+                <svg class="w-4 h-4 text-brand-500 store-check hidden" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 010 1.4l-8 8a1 1 0 01-1.4 0l-4-4a1 1 0 111.4-1.4L8 12.6l7.3-7.3a1 1 0 011.4 0z" clip-rule="evenodd" /></svg>
+              </button>
+            </div>
+          </div>
+
+          <p class="hidden md:block justify-self-center text-white/85 whitespace-nowrap">🚚 Free delivery on orders over 350 kr</p>
+
+          <button id="openAddress"
+            class="justify-self-end inline-flex items-center gap-1.5 text-white/95 hover:text-white focus:outline-none focus:ring-2 focus:ring-white/50 rounded shrink-0 max-w-full">
+            <span class="relative shrink-0">
+              <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+              <span id="addressWarningDot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-brand-700"></span>
+            </span>
+            <span class="hidden sm:inline text-white/70">Deliver to:</span>
+            <span id="addressLabel" class="font-semibold text-white truncate">Home</span>
+            <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+          </button>
+        </div>
+        <div class="md:hidden pb-1.5 -mt-0.5">
+          <p class="text-white/80 text-[11px] text-center whitespace-nowrap">🚚 Free delivery over 350 kr</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main header row -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center gap-3 h-16">
+        <a href="#" class="flex items-center gap-2 shrink-0">
+          <span class="w-9 h-9 rounded-xl bg-brand-500 text-white grid place-items-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9-4 9 4-9 4-9-4zm0 5l9 4 9-4m-18 5l9 4 9-4" /></svg>
+          </span>
+          <span class="font-extrabold text-lg tracking-tight text-slate-900">Grocery<span class="text-brand-500">Hub</span></span>
+        </a>
+
+        <div class="hidden md:flex flex-1 max-w-2xl mx-2">
+          <div class="relative w-full">
+            <svg class="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+            <input type="text" placeholder="Search products…"
+              class="w-full h-10 pl-11 pr-4 rounded-full border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:bg-white" />
+            <span id="searchStoreChip"
+              class="hidden lg:inline-flex items-center gap-1 absolute right-2 top-1/2 -translate-y-1/2 bg-brand-50 text-brand-700 text-[11px] font-semibold px-2.5 py-1 rounded-full">
+              in <span id="searchStoreChipName">Green Valley · Stockholm</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0 ml-auto md:ml-0">
+          <div class="relative hidden md:block">
+            <button id="langBtn"
+              class="inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:bg-brand-500 hover:text-white px-3 py-2 rounded-full transition focus:outline-none focus:ring-2 focus:ring-brand-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 010 18M12 3a15 15 0 000 18" /></svg>
+              <span id="langLabel">EN</span>
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+            </button>
+            <div id="langDropdown" class="hidden absolute right-0 mt-2 w-40 bg-white rounded-xl shadow-xl border border-slate-200 py-1 z-50 text-slate-700">
+              <button data-lang="en" data-code="EN" class="lang-option w-full text-left px-3 py-2 text-xs font-medium hover:bg-slate-50 flex items-center justify-between">English <span class="lang-check text-brand-500">✓</span></button>
+              <button data-lang="sv" data-code="SV" class="lang-option w-full text-left px-3 py-2 text-xs font-medium hover:bg-slate-50 flex items-center justify-between">Svenska <span class="lang-check text-brand-500 hidden">✓</span></button>
+            </div>
+          </div>
+
+          <button id="openSignIn"
+            class="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 hover:bg-brand-500 hover:text-white px-3 py-2 rounded-full transition focus:outline-none focus:ring-2 focus:ring-brand-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+            Sign in
+          </button>
+
+          <button id="openCart"
+            class="group relative inline-flex items-center gap-2 text-sm font-medium text-slate-700 hover:bg-brand-500 hover:text-white px-3 py-2 rounded-full transition focus:outline-none focus:ring-2 focus:ring-brand-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-1.6 4h12.2M9 20a1 1 0 100-2 1 1 0 000 2zm8 0a1 1 0 100-2 1 1 0 000 2z" /></svg>
+            <span class="hidden sm:inline">Cart</span>
+            <span id="cartBadge"
+              class="absolute -top-0.5 -right-0.5 sm:static sm:ml-1 inline-grid place-items-center w-5 h-5 rounded-full bg-brand-500 text-white group-hover:bg-white group-hover:text-brand-600 text-[10px] font-bold transition">3</span>
+          </button>
+
+          <button id="openMobileMenu"
+            class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full text-slate-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="md:hidden pb-3">
+        <div class="relative">
+          <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+          <input type="text" placeholder="Search products…" class="w-full h-10 pl-10 pr-4 rounded-full border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400" />
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ CATEGORY MENU BAR: direct category links ============ -->
+    <div id="marketplaceNav" class="relative border-t border-slate-100 bg-white">
+      <nav aria-label="Main navigation" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="hidden md:flex items-center gap-1 h-11">
+          <button id="allCategoriesBtn" type="button"
+            class="cat-bar-link inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900 hover:bg-brand-50 hover:text-brand-700 px-3 py-2 rounded-full transition focus:outline-none focus:ring-2 focus:ring-brand-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+            All Categories
+          </button>
+          <span class="w-px h-5 bg-slate-200 mx-1"></span>
+          <div id="categoryBarLinks" class="flex items-center gap-0.5"></div>
+          <span class="w-px h-5 bg-slate-200 mx-1"></span>
+          <a href="#products" data-menu-collection="deals" class="text-sm font-semibold text-brand-600 hover:text-brand-700 px-2.5 py-2 rounded-full hover:bg-brand-50">Weekly Deals</a>
+          <a href="#products" data-menu-collection="organic" class="text-sm font-medium text-slate-600 hover:text-brand-600 px-2.5 py-2 rounded-full hover:bg-brand-50">Organic</a>
+        </div>
+
+        <div class="md:hidden -mx-4 px-4 flex items-center gap-2 h-11 overflow-x-auto no-scrollbar whitespace-nowrap">
+          <button id="mobileAllCategoriesBtn" type="button"
+            class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900 shrink-0 bg-slate-100 px-3 py-1.5 rounded-full">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+            All Categories
+          </button>
+          <div id="mobileCategoryBarLinks" class="flex items-center gap-1.5"></div>
+          <a href="#products" data-menu-collection="deals" class="text-sm font-semibold text-brand-600 shrink-0 px-2">Weekly Deals</a>
+          <a href="#products" data-menu-collection="organic" class="text-sm font-medium text-slate-600 shrink-0 px-2">Organic</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Out-of-zone warning banner -->
+  <div id="zoneBanner" class="hidden bg-amber-50 border-b border-amber-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center gap-3 py-2.5 text-sm text-amber-900">
+        <svg class="w-5 h-5 text-amber-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" /></svg>
+        <span id="zoneBannerText" class="flex-1">Your delivery address isn't in this store's delivery area.</span>
+        <button id="zoneBannerChangeAddr" class="hidden sm:inline-flex items-center h-8 px-3 rounded-full bg-white border border-amber-300 text-amber-900 text-xs font-semibold hover:bg-amber-100 transition">Change address</button>
+        <button id="zoneBannerSwitchStore" class="hidden sm:inline-flex items-center h-8 px-3 rounded-full bg-white border border-amber-300 text-amber-900 text-xs font-semibold hover:bg-amber-100 transition">Switch store</button>
+        <button id="zoneBannerDismiss" class="w-8 h-8 rounded-full hover:bg-amber-100 grid place-items-center text-amber-700" title="Dismiss">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ HERO (carousel) ============ -->
+  <section id="heroSection" aria-label="Announcements" class="relative overflow-hidden bg-gradient-to-br from-brand-50 via-white to-slate-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-16">
+      <div id="heroCarousel" role="region" aria-roledescription="carousel" aria-label="Announcements" class="relative min-h-[420px] lg:min-h-[480px]">
+        <div id="heroSlides" class="absolute inset-0"></div>
+        <div class="absolute bottom-3 left-1/2 -translate-x-1/2 sm:left-auto sm:right-4 sm:translate-x-0 z-10 flex items-center gap-1.5 bg-white/80 backdrop-blur rounded-full px-2 py-1.5 shadow-sm border border-slate-200">
+          <button id="heroPrev" type="button" aria-label="Previous slide" class="hidden sm:grid w-8 h-8 rounded-full hover:bg-slate-100 text-slate-700 place-items-center focus:outline-none focus:ring-2 focus:ring-brand-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+          </button>
+          <div id="heroDots" class="flex items-center gap-1.5 px-1" role="tablist" aria-label="Choose slide"></div>
+          <button id="heroNext" type="button" aria-label="Next slide" class="hidden sm:grid w-8 h-8 rounded-full hover:bg-slate-100 text-slate-700 place-items-center focus:outline-none focus:ring-2 focus:ring-brand-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+          </button>
+          <button id="heroPause" type="button" aria-label="Pause slideshow" aria-pressed="false" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-700 grid place-items-center focus:outline-none focus:ring-2 focus:ring-brand-400">
+            <svg id="heroPauseIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z" /></svg>
+          </button>
+        </div>
+        <p id="heroStatus" class="sr-only" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CATEGORY PAGE (V1) ============ -->
+  <section id="categoryPage" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Breadcrumbs -->
+    <nav aria-label="Breadcrumb" class="text-sm mb-6">
+      <ol id="breadcrumbs" class="flex items-center flex-wrap gap-2 text-slate-400">
+        <li><a href="#" data-bc="home" class="hover:text-slate-700">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a href="#" data-bc="shop" class="hover:text-slate-700">Shop</a></li>
+        <li aria-hidden="true">/</li>
+        <li id="bcLeaf" class="text-slate-700 font-medium">All Categories</li>
+      </ol>
+    </nav>
+
+    <div class="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-8">
+      <!-- Left rail: category tree -->
+      <aside class="bg-white rounded-2xl border border-slate-200 p-4 h-fit">
+        <h2 class="text-base font-bold text-slate-900 mb-3">Categories</h2>
+        <div id="catPageTree" class="space-y-1"></div>
+      </aside>
+
+      <!-- Main column -->
+      <div>
+        <!-- Banner slot (optional — replace inner markup with an <img> or remove this wrapper) -->
+        <div id="categoryBanner" class="mb-6">
+          <div class="h-36 sm:h-44 rounded-2xl border border-dashed border-slate-300 bg-white/60 grid place-items-center text-slate-400 text-sm">
+            Banner slot — drop a category image here
+          </div>
+        </div>
+
+        <!-- Toolbar row -->
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+          <p class="text-sm text-slate-600"><span id="catResultCount" class="font-semibold text-slate-900">0</span> Products found</p>
+
+          <div class="flex items-center gap-2">
+            <!-- View toggles (grid 3 / grid 4 / list) -->
+            <div class="flex items-center gap-1 bg-white border border-slate-200 rounded-lg p-1">
+              <button type="button" data-view="grid3" class="view-toggle w-8 h-8 rounded-md grid place-items-center text-slate-500 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-400" aria-label="Grid view">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+              </button>
+              <button type="button" data-view="grid" class="view-toggle w-8 h-8 rounded-md grid place-items-center text-slate-500 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-400 is-active" aria-label="Grid view">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4h7v7H4V4zm9 0h7v7h-7V4zM4 13h7v7H4v-7zm9 0h7v7h-7v-7z" /></svg>
+              </button>
+              <button type="button" data-view="list" class="view-toggle w-8 h-8 rounded-md grid place-items-center text-slate-500 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-400" aria-label="List view">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+              </button>
+            </div>
+
+            <select id="catShowSelect" class="text-sm bg-white border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-400">
+              <option value="24">Show: 24</option>
+              <option value="50" selected>Show: 50</option>
+              <option value="100">Show: 100</option>
+            </select>
+
+            <select id="catSortSelect" class="text-sm bg-white border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-400">
+              <option value="featured">Sort by: Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="name">Name: A–Z</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Product grid (cards get moved here from the home grid) -->
+        <div id="catPageGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+
+        <div id="catPageEmpty" class="hidden text-center py-16 text-slate-400">
+          <p class="text-4xl mb-2">🛒</p>
+          <p class="text-sm">No products in this category for the selected store.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HOME CONTENT (hidden while category page is open) ============ -->
+  <div id="homeContent">
+
+    <!-- ============ PRODUCT GRID ============ -->
+    <section id="products" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-6">
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Popular right now</h2>
+          <p class="text-sm text-slate-500 mt-0.5">
+            Shopping at <span id="shoppingAtChip" class="inline-flex items-center gap-1 text-brand-700 font-semibold bg-brand-50 px-2 py-0.5 rounded-full">Green Valley · Stockholm</span>
+          </p>
+        </div>
+        <div class="hidden sm:flex items-center gap-2">
+          <button data-quickfilter="all" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-brand-500 text-white">All</button>
+          <button data-quickfilter="deals" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600 hover:border-brand-300">Deals</button>
+          <button data-quickfilter="organic" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600 hover:border-brand-300">Organic</button>
+        </div>
+      </div>
+
+      <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+
+        <!-- GREEN VALLEY · STOCKHOLM -->
+        <article data-store="green-valley" data-category="Fruits" data-subcategory="Tropical fruit" data-organic="true" data-deal="true" data-new="false" data-bestseller="true"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-brand-50 h-36 grid place-items-center"><span class="text-5xl">🥑</span><span class="absolute top-2 left-2 text-[10px] font-bold bg-brand-500 text-white px-2 py-0.5 rounded-full">-15%</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Hass Avocado</h3>
+            <p class="text-xs text-slate-500 mt-0.5">each · organic</p>
+            <div class="flex items-center justify-between mt-2">
+              <div><span class="text-base font-extrabold text-slate-900">29 kr</span><span class="text-[11px] text-slate-400 line-through ml-1">35 kr</span></div>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Hass Avocado" data-price="29"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="green-valley" data-category="Dairy" data-subcategory="Eggs" data-organic="false" data-deal="false" data-new="false" data-bestseller="true"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-rose-50 h-36 grid place-items-center"><span class="text-5xl">🥚</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Free‑Range Eggs</h3>
+            <p class="text-xs text-slate-500 mt-0.5">dozen · large</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">49 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Free-Range Eggs" data-price="49"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="green-valley" data-category="Fruits" data-subcategory="Fresh fruit" data-organic="false" data-deal="false" data-new="true" data-bestseller="true"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-yellow-50 h-36 grid place-items-center"><span class="text-5xl">🍌</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Bananas</h3>
+            <p class="text-xs text-slate-500 mt-0.5">bunch · ripe</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">19 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Bananas" data-price="19"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="green-valley" data-category="Fruits" data-subcategory="Berries" data-organic="false" data-deal="false" data-new="false" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-red-50 h-36 grid place-items-center"><span class="text-5xl">🍓</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Strawberries</h3>
+            <p class="text-xs text-slate-500 mt-0.5">250g · punnet</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">39 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Strawberries" data-price="39"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="green-valley" data-category="Fruits" data-subcategory="Citrus" data-organic="false" data-deal="false" data-new="false" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-orange-50 h-36 grid place-items-center"><span class="text-5xl">🍊</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Oranges</h3>
+            <p class="text-xs text-slate-500 mt-0.5">1 kg · bag</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">29 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Oranges" data-price="29"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="green-valley" data-category="Fruits" data-subcategory="Stone fruit" data-organic="false" data-deal="true" data-new="false" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-rose-50 h-36 grid place-items-center"><span class="text-5xl">🍑</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Peaches</h3>
+            <p class="text-xs text-slate-500 mt-0.5">500g · punnet</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">35 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Peaches" data-price="35"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="green-valley" data-category="Vegetables" data-subcategory="Leafy greens" data-organic="true" data-deal="false" data-new="true" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-lime-50 h-36 grid place-items-center"><span class="text-5xl">🥬</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Romaine Lettuce</h3>
+            <p class="text-xs text-slate-500 mt-0.5">each · organic</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">24 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Romaine Lettuce" data-price="24"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="green-valley" data-category="Vegetables" data-subcategory="Root vegetables" data-organic="false" data-deal="false" data-new="false" data-bestseller="true"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-orange-50 h-36 grid place-items-center"><span class="text-5xl">🥕</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Carrots</h3>
+            <p class="text-xs text-slate-500 mt-0.5">1 kg · bag</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">17 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Carrots" data-price="17"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="green-valley" data-category="Vegetables" data-subcategory="Tomatoes & cucumbers" data-organic="false" data-deal="false" data-new="false" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-red-50 h-36 grid place-items-center"><span class="text-5xl">🍅</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Vine Tomatoes</h3>
+            <p class="text-xs text-slate-500 mt-0.5">500g · on the vine</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">27 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Vine Tomatoes" data-price="27"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="green-valley" data-category="Vegetables" data-subcategory="Peppers & aubergine" data-organic="false" data-deal="false" data-new="false" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-emerald-50 h-36 grid place-items-center"><span class="text-5xl">🫑</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Bell Peppers</h3>
+            <p class="text-xs text-slate-500 mt-0.5">3-pack · mixed</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">34 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Bell Peppers" data-price="34"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="green-valley" data-category="Vegetables" data-subcategory="Fresh herbs" data-organic="true" data-deal="false" data-new="false" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-green-50 h-36 grid place-items-center"><span class="text-5xl">🌿</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Basil</h3>
+            <p class="text-xs text-slate-500 mt-0.5">potted · organic</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">25 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Basil" data-price="25"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="green-valley" data-category="Dairy" data-subcategory="Milk & cream" data-organic="true" data-deal="false" data-new="false" data-bestseller="true"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-blue-50 h-36 grid place-items-center"><span class="text-5xl">🥛</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Whole Milk</h3>
+            <p class="text-xs text-slate-500 mt-0.5">1 L · organic</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">22 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Whole Milk" data-price="22"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="green-valley" data-category="Dairy" data-subcategory="Cheese" data-organic="false" data-deal="false" data-new="false" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-amber-50 h-36 grid place-items-center"><span class="text-5xl">🧀</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Gouda</h3>
+            <p class="text-xs text-slate-500 mt-0.5">300g · sliced</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">69 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Gouda" data-price="69"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="green-valley" data-category="Dairy" data-subcategory="Yogurt & filmjölk" data-organic="false" data-deal="false" data-new="true" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-pink-50 h-36 grid place-items-center"><span class="text-5xl">🍦</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Filmjölk</h3>
+            <p class="text-xs text-slate-500 mt-0.5">1 L · classic</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">26 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Filmjölk" data-price="26"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="green-valley" data-category="Dairy" data-subcategory="Butter & spreads" data-organic="false" data-deal="false" data-new="false" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-yellow-50 h-36 grid place-items-center"><span class="text-5xl">🧈</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Salted Butter</h3>
+            <p class="text-xs text-slate-500 mt-0.5">500g · block</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">54 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Salted Butter" data-price="54"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="green-valley" data-category="Bakery" data-subcategory="Bread" data-organic="false" data-deal="false" data-new="true" data-bestseller="true"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-orange-50 h-36 grid place-items-center"><span class="text-5xl">🍞</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Sourdough Loaf</h3>
+            <p class="text-xs text-slate-500 mt-0.5">freshly baked</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">59 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Sourdough Loaf" data-price="59"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="green-valley" data-category="Bakery" data-subcategory="Pastries" data-organic="false" data-deal="false" data-new="false" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-amber-50 h-36 grid place-items-center"><span class="text-5xl">🥐</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Butter Croissant</h3>
+            <p class="text-xs text-slate-500 mt-0.5">each · flaky</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">22 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Butter Croissant" data-price="22"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="green-valley" data-category="Bakery" data-subcategory="Cakes" data-organic="false" data-deal="false" data-new="false" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-rose-50 h-36 grid place-items-center"><span class="text-5xl">🍰</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Cinnamon Bun</h3>
+            <p class="text-xs text-slate-500 mt-0.5">each · Swedish style</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">28 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Cinnamon Bun" data-price="28"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="green-valley" data-category="Bakery" data-subcategory="Crispbread" data-organic="false" data-deal="false" data-new="false" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-stone-50 h-36 grid place-items-center"><span class="text-5xl">🍘</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Crispbread</h3>
+            <p class="text-xs text-slate-500 mt-0.5">250g · rye</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">31 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Crispbread" data-price="31"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="green-valley" data-category="Meat" data-subcategory="Beef" data-organic="false" data-deal="false" data-new="false" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-red-50 h-36 grid place-items-center"><span class="text-5xl">🥩</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Beef Mince</h3>
+            <p class="text-xs text-slate-500 mt-0.5">500g · 12% fat</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">89 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Beef Mince" data-price="89"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="green-valley" data-category="Meat" data-subcategory="Pork" data-organic="false" data-deal="true" data-new="false" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-pink-50 h-36 grid place-items-center"><span class="text-5xl">🥓</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Pork Tenderloin</h3>
+            <p class="text-xs text-slate-500 mt-0.5">600g · whole</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">109 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Pork Tenderloin" data-price="109"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="green-valley" data-category="Meat" data-subcategory="Chicken" data-organic="false" data-deal="false" data-new="false" data-bestseller="true"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-amber-50 h-36 grid place-items-center"><span class="text-5xl">🍗</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Chicken Breast</h3>
+            <p class="text-xs text-slate-500 mt-0.5">600g · fillets</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">99 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Chicken Breast" data-price="99"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="green-valley" data-category="Meat" data-subcategory="Lamb" data-organic="false" data-deal="false" data-new="false" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-rose-50 h-36 grid place-items-center"><span class="text-5xl">🍖</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Lamb Chops</h3>
+            <p class="text-xs text-slate-500 mt-0.5">400g · 4 pieces</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">149 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Lamb Chops" data-price="149"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="green-valley" data-category="Seafood" data-subcategory="Fish" data-organic="false" data-deal="false" data-new="false" data-bestseller="true"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-teal-50 h-36 grid place-items-center"><span class="text-5xl">🐟</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Atlantic Salmon</h3>
+            <p class="text-xs text-slate-500 mt-0.5">300g · fillet</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">129 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Atlantic Salmon" data-price="129"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="green-valley" data-category="Seafood" data-subcategory="Shellfish" data-organic="false" data-deal="false" data-new="false" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-blue-50 h-36 grid place-items-center"><span class="text-5xl">🦐</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Cold-water Prawns</h3>
+            <p class="text-xs text-slate-500 mt-0.5">250g · peeled</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">89 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Cold-water Prawns" data-price="89"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="green-valley" data-category="Seafood" data-subcategory="Smoked" data-organic="false" data-deal="false" data-new="false" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-orange-50 h-36 grid place-items-center"><span class="text-5xl">🐠</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Smoked Salmon</h3>
+            <p class="text-xs text-slate-500 mt-0.5">200g · sliced</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">79 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Smoked Salmon" data-price="79"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="green-valley" data-category="Beverages" data-subcategory="Juice & smoothies" data-organic="true" data-deal="false" data-new="true" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-orange-50 h-36 grid place-items-center"><span class="text-5xl">🧃</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Orange Juice</h3>
+            <p class="text-xs text-slate-500 mt-0.5">1 L · not from concentrate</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">34 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Orange Juice" data-price="34"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="green-valley" data-category="Beverages" data-subcategory="Water" data-organic="false" data-deal="false" data-new="false" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-sky-50 h-36 grid place-items-center"><span class="text-5xl">💧</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Sparkling Water</h3>
+            <p class="text-xs text-slate-500 mt-0.5">6 × 500 ml</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">39 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Sparkling Water" data-price="39"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="green-valley" data-category="Beverages" data-subcategory="Soda" data-organic="false" data-deal="false" data-new="false" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-red-50 h-36 grid place-items-center"><span class="text-5xl">🥤</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Cola</h3>
+            <p class="text-xs text-slate-500 mt-0.5">1.5 L · bottle</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">24 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Cola" data-price="24"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="green-valley" data-category="Beverages" data-subcategory="Coffee & tea" data-organic="true" data-deal="false" data-new="false" data-bestseller="true"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-stone-100 h-36 grid place-items-center"><span class="text-5xl">☕</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Ground Coffee</h3>
+            <p class="text-xs text-slate-500 mt-0.5">450g · medium roast</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">59 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Ground Coffee" data-price="59"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="green-valley" data-category="Beverages" data-subcategory="Beer & cider" data-organic="false" data-deal="false" data-new="false" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-amber-50 h-36 grid place-items-center"><span class="text-5xl">🍺</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Craft IPA</h3>
+            <p class="text-xs text-slate-500 mt-0.5">330 ml · can</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">29 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Craft IPA" data-price="29"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <!-- GREEN VALLEY · LINKÖPING -->
+        <article data-store="linkoping" data-category="Bakery" data-subcategory="Bread" data-organic="false" data-deal="false" data-new="true" data-bestseller="true"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-orange-50 h-36 grid place-items-center"><span class="text-5xl">🍞</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Sourdough Loaf</h3>
+            <p class="text-xs text-slate-500 mt-0.5">freshly baked</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">59 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Sourdough Loaf" data-price="59"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="linkoping" data-category="Dairy" data-subcategory="Cheese" data-organic="false" data-deal="false" data-new="false" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-amber-50 h-36 grid place-items-center"><span class="text-5xl">🧀</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Aged Cheddar</h3>
+            <p class="text-xs text-slate-500 mt-0.5">200g · block</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">79 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Aged Cheddar" data-price="79"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="linkoping" data-category="Fruits" data-subcategory="Berries" data-organic="false" data-deal="false" data-new="false" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-purple-50 h-36 grid place-items-center"><span class="text-5xl">🫐</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Blueberries</h3>
+            <p class="text-xs text-slate-500 mt-0.5">250g · punnet</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">45 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Blueberries" data-price="45"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="linkoping" data-category="Meat" data-subcategory="Beef" data-organic="false" data-deal="true" data-new="false" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-red-50 h-36 grid place-items-center"><span class="text-5xl">🥩</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Entrecôte</h3>
+            <p class="text-xs text-slate-500 mt-0.5">300g · steak</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">139 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Entrecôte" data-price="139"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="linkoping" data-category="Pantry" data-subcategory="Pasta & rice" data-organic="false" data-deal="false" data-new="false" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-yellow-50 h-36 grid place-items-center"><span class="text-5xl">🍝</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Spaghetti</h3>
+            <p class="text-xs text-slate-500 mt-0.5">500g · durum wheat</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">24 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Spaghetti" data-price="24"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="linkoping" data-category="Pantry" data-subcategory="Oils & sauces" data-organic="false" data-deal="false" data-new="false" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-lime-50 h-36 grid place-items-center"><span class="text-5xl">🫒</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full mb-1">Green Valley</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Olive Oil</h3>
+            <p class="text-xs text-slate-500 mt-0.5">500 ml · extra virgin</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">89 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Olive Oil" data-price="89"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <!-- ORGANIC CORNER · STOCKHOLM — nested -->
+        <article data-store="organic-corner" data-category="Vegetables" data-subcategory="Leafy greens" data-organic="true" data-deal="false" data-new="true" data-bestseller="true"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-lime-50 h-36 grid place-items-center"><span class="text-5xl">🥬</span><span class="absolute top-2 left-2 text-[10px] font-bold bg-brand-500 text-white px-2 py-0.5 rounded-full">Organic</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full mb-1">Organic Corner</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Baby Spinach</h3>
+            <p class="text-xs text-slate-500 mt-0.5">150g · washed</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">32 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Baby Spinach" data-price="32"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="organic-corner" data-category="Vegetables" data-subcategory="Leafy greens" data-organic="true" data-deal="false" data-new="false" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-green-50 h-36 grid place-items-center"><span class="text-5xl">🥗</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full mb-1">Organic Corner</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Mixed Salad</h3>
+            <p class="text-xs text-slate-500 mt-0.5">125g · organic</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">29 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Mixed Salad" data-price="29"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="organic-corner" data-category="Fruits" data-subcategory="Berries" data-organic="true" data-deal="false" data-new="false" data-bestseller="true"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-purple-50 h-36 grid place-items-center"><span class="text-5xl">🫐</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full mb-1">Organic Corner</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Wild Blueberries</h3>
+            <p class="text-xs text-slate-500 mt-0.5">250g · punnet</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">49 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Wild Blueberries" data-price="49"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="organic-corner" data-category="Seafood" data-subcategory="Fish" data-organic="true" data-deal="false" data-new="false" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-teal-50 h-36 grid place-items-center"><span class="text-5xl">🐟</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full mb-1">Organic Corner</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Atlantic Salmon</h3>
+            <p class="text-xs text-slate-500 mt-0.5">300g · fillet</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">129 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Atlantic Salmon" data-price="129"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <!-- ORGANIC CORNER — flat -->
+        <article data-store="organic-corner" data-category="Household" data-subcategory="" data-organic="false" data-deal="false" data-new="false" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-sky-50 h-36 grid place-items-center"><span class="text-5xl">🧽</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full mb-1">Organic Corner</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Dish Soap</h3>
+            <p class="text-xs text-slate-500 mt-0.5">500 ml · eco</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">39 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Dish Soap" data-price="39"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="organic-corner" data-category="Household" data-subcategory="" data-organic="false" data-deal="false" data-new="false" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-stone-50 h-36 grid place-items-center"><span class="text-5xl">🧻</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full mb-1">Organic Corner</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Kitchen Roll</h3>
+            <p class="text-xs text-slate-500 mt-0.5">2 rolls · recycled</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">45 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Kitchen Roll" data-price="45"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="organic-corner" data-category="Household" data-subcategory="" data-organic="false" data-deal="false" data-new="true" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-pink-50 h-36 grid place-items-center"><span class="text-5xl">🧼</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full mb-1">Organic Corner</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Hand Soap</h3>
+            <p class="text-xs text-slate-500 mt-0.5">300 ml · lavender</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">49 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Hand Soap" data-price="49"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="organic-corner" data-category="Frozen" data-subcategory="" data-organic="true" data-deal="false" data-new="false" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-cyan-50 h-36 grid place-items-center"><span class="text-5xl">🧊</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full mb-1">Organic Corner</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Frozen Peas</h3>
+            <p class="text-xs text-slate-500 mt-0.5">400g · organic</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">29 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Frozen Peas" data-price="29"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="organic-corner" data-category="Frozen" data-subcategory="" data-organic="true" data-deal="false" data-new="false" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-pink-50 h-36 grid place-items-center"><span class="text-5xl">🍨</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full mb-1">Organic Corner</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Vanilla Ice Cream</h3>
+            <p class="text-xs text-slate-500 mt-0.5">500 ml · organic</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">59 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Vanilla Ice Cream" data-price="59"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="organic-corner" data-category="Pantry" data-subcategory="" data-organic="true" data-deal="true" data-new="false" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-amber-50 h-36 grid place-items-center"><span class="text-5xl">🍯</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full mb-1">Organic Corner</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Raw Honey</h3>
+            <p class="text-xs text-slate-500 mt-0.5">350g · jar</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">79 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Raw Honey" data-price="79"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="organic-corner" data-category="Pantry" data-subcategory="" data-organic="true" data-deal="false" data-new="true" data-bestseller="false"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-orange-50 h-36 grid place-items-center"><span class="text-5xl">🥜</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full mb-1">Organic Corner</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Peanut Butter</h3>
+            <p class="text-xs text-slate-500 mt-0.5">350g · crunchy</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">54 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Peanut Butter" data-price="54"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article data-store="organic-corner" data-category="Pantry" data-subcategory="" data-organic="true" data-deal="false" data-new="false" data-bestseller="true"
+          class="product-card group bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-lg transition overflow-hidden">
+          <div class="relative bg-lime-50 h-36 grid place-items-center"><span class="text-5xl">🍵</span></div>
+          <div class="p-3">
+            <span class="inline-block text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full mb-1">Organic Corner</span>
+            <h3 class="text-sm font-semibold text-slate-900 leading-snug">Green Tea</h3>
+            <p class="text-xs text-slate-500 mt-0.5">20 bags · organic</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-base font-extrabold text-slate-900">44 kr</span>
+              <button class="add-to-cart w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white grid place-items-center" data-name="Green Tea" data-price="44"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg></button>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- VALUE PROPS -->
+    <section class="bg-white border-y border-slate-200 py-12">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid sm:grid-cols-3 gap-8">
+          <div class="text-center">
+            <div class="w-12 h-12 rounded-2xl bg-brand-100 text-brand-600 grid place-items-center mx-auto mb-3"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" /></svg></div>
+            <h3 class="font-semibold text-slate-900">One delivery, many stores</h3>
+            <p class="text-sm text-slate-500 mt-1">Order from several local grocers and get everything in a single drop.</p>
+          </div>
+          <div class="text-center">
+            <div class="w-12 h-12 rounded-2xl bg-brand-100 text-brand-600 grid place-items-center mx-auto mb-3"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg></div>
+            <h3 class="font-semibold text-slate-900">Same‑day delivery</h3>
+            <p class="text-sm text-slate-500 mt-1">Order before 2pm and get your groceries delivered the same day.</p>
+          </div>
+          <div class="text-center">
+            <div class="w-12 h-12 rounded-2xl bg-brand-100 text-brand-600 grid place-items-center mx-auto mb-3"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg></div>
+            <h3 class="font-semibold text-slate-900">Freshness guarantee</h3>
+            <p class="text-sm text-slate-500 mt-1">Not happy with an item? We'll refund it — no questions asked.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA BANNER -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <div class="relative overflow-hidden rounded-3xl bg-brand-600 px-6 sm:px-12 py-12 text-center sm:text-left">
+        <div class="absolute -top-16 -right-16 w-64 h-64 bg-brand-500/40 rounded-full blur-2xl"></div>
+        <div class="absolute -bottom-16 -left-16 w-64 h-64 bg-brand-700/40 rounded-full blur-2xl"></div>
+        <div class="relative flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Get 100 kr off your first order</h2>
+            <p class="text-brand-100 mt-2 max-w-md">Create a free account to save your favorites, track orders, and unlock member‑only deals.</p>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-3 shrink-0">
+            <button id="ctaSignUp" class="inline-flex items-center justify-center gap-2 bg-white text-brand-700 font-semibold px-6 py-3 rounded-full shadow-lg hover:bg-brand-50 transition">Create free account</button>
+            <button id="ctaSignIn" class="inline-flex items-center justify-center gap-2 bg-brand-700/40 text-white font-semibold px-6 py-3 rounded-full border border-white/20 hover:bg-brand-700/60 transition">Sign in</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-slate-900 text-slate-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+        <div class="col-span-2 md:col-span-1">
+          <a href="#" class="flex items-center gap-2 mb-3">
+            <span class="w-8 h-8 rounded-lg bg-brand-500 text-white grid place-items-center"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9-4 9 4-9 4-9-4zm0 5l9 4 9-4m-18 5l9 4 9-4" /></svg></span>
+            <span class="font-extrabold text-white">Grocery<span class="text-brand-400">Hub</span></span>
+          </a>
+          <p class="text-sm text-slate-400 max-w-xs">Fresh groceries from local stores, delivered to your door.</p>
+        </div>
+        <div>
+          <h4 class="text-sm font-semibold text-white mb-3">Shop</h4>
+          <ul class="space-y-2 text-sm text-slate-400">
+            <li><a href="#" class="hover:text-white">All stores</a></li>
+            <li><a href="#" class="hover:text-white">Categories</a></li>
+            <li><a href="#" class="hover:text-white">Deals</a></li>
+            <li><a href="#" class="hover:text-white">Organic</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-sm font-semibold text-white mb-3">For store owners</h4>
+          <ul class="space-y-2 text-sm text-slate-400">
+            <li><a href="#" class="hover:text-white">Sell on GroceryHub</a></li>
+            <li><a href="#" class="hover:text-white">Pricing</a></li>
+            <li><a href="#" class="hover:text-white">Owner dashboard</a></li>
+            <li><a href="#" class="hover:text-white">Resources</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-sm font-semibold text-white mb-3">Company</h4>
+          <ul class="space-y-2 text-sm text-slate-400">
+            <li><a href="#" class="hover:text-white">About</a></li>
+            <li><a href="#" class="hover:text-white">Careers</a></li>
+            <li><a href="#" class="hover:text-white">Privacy</a></li>
+            <li><a href="#" class="hover:text-white">Terms</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="mt-10 pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <p>© 2025 GroceryHub. All rights reserved.</p>
+        <div class="flex items-center gap-4">
+          <a href="#" class="hover:text-slate-300">Privacy</a>
+          <a href="#" class="hover:text-slate-300">Terms</a>
+          <a href="#" class="hover:text-slate-300">Cookies</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MOBILE DRAWER -->
+  <div id="mobileMenuBackdrop" class="hidden fixed inset-0 bg-slate-900/40 z-50"></div>
+  <aside id="mobileMenu" class="fixed top-0 left-0 h-full w-80 max-w-[85vw] bg-white shadow-2xl z-50 -translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200">
+      <span class="font-extrabold text-lg tracking-tight text-slate-900">Grocery<span class="text-brand-500">Hub</span></span>
+      <button id="closeMobileMenu" class="w-9 h-9 rounded-full hover:bg-slate-100 grid place-items-center text-slate-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+      </button>
+    </div>
+    <div class="flex-1 overflow-y-auto">
+      <div class="px-4 py-3 border-b border-slate-100">
+        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">Language</p>
+        <div class="relative">
+          <button id="langBtnMobile" class="w-full flex items-center justify-between text-sm font-medium text-slate-800 bg-slate-50 border border-slate-200 rounded-full px-4 py-2.5">
+            <span class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 010 18M12 3a15 15 0 000 18" /></svg>
+              <span id="langLabelMobile">English</span>
+            </span>
+            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+          </button>
+          <div id="langDropdownMobile" class="hidden mt-1 bg-white rounded-xl shadow-xl border border-slate-200 py-1 text-slate-700">
+            <button data-lang="en" data-code="EN" data-full="English" class="lang-option-mobile w-full text-left px-3 py-2 text-sm font-medium hover:bg-slate-50 flex items-center justify-between">English <span class="lang-check-mobile text-brand-500">✓</span></button>
+            <button data-lang="sv" data-code="SV" data-full="Svenska" class="lang-option-mobile w-full text-left px-3 py-2 text-sm font-medium hover:bg-slate-50 flex items-center justify-between">Svenska <span class="lang-check-mobile text-brand-500 hidden">✓</span></button>
+          </div>
+        </div>
+      </div>
+      <nav class="p-2">
+        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1h3a1 1 0 001-1V10" /></svg>
+          Home
+        </a>
+        <a href="#products" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+          Shop
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2m0 0V3a1 1 0 011-1h4a1 1 0 011 1v1m0 0V3m-6 6h8m-8 4h8m-8 4h5" /></svg>
+          My Orders
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+          Sign in
+        </a>
+      </nav>
+    </div>
+    <div class="p-4 border-t border-slate-200">
+      <button id="mobileSignIn" class="w-full bg-brand-500 hover:bg-brand-600 text-white font-semibold py-3 rounded-full shadow-md shadow-brand-200 transition">Sign in</button>
+    </div>
+  </aside>
+
+  <!-- CART DRAWER -->
+  <div id="cartBackdrop" class="hidden fixed inset-0 bg-slate-900/40 z-50"></div>
+  <aside id="cartDrawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-50 translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200">
+      <h3 class="text-lg font-bold text-slate-900">Your cart</h3>
+      <button id="closeCart" class="w-8 h-8 rounded-full hover:bg-slate-100 grid place-items-center text-slate-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+      </button>
+    </div>
+    <div id="cartItems" class="flex-1 overflow-y-auto px-5 py-4 space-y-4"></div>
+    <div class="border-t border-slate-200 px-5 py-4 space-y-3">
+      <div class="flex items-center justify-between text-sm"><span class="text-slate-500">Subtotal</span><span id="cartSubtotal" class="font-bold text-slate-900">0 kr</span></div>
+      <a href="#cart-page" id="promoLink" class="flex items-center justify-between text-sm text-brand-700 hover:text-brand-800 font-medium py-1">
+        <span class="flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h10M7 11h10M7 15h6M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" /></svg>
+          Have a promo code?
+        </span>
+        <span class="text-xs text-slate-400">Apply on full cart →</span>
+      </a>
+      <button id="viewCartBtn" class="w-full bg-brand-500 hover:bg-brand-600 text-white font-semibold py-3 rounded-full shadow-md shadow-brand-200 transition">View cart</button>
+      <a href="#" id="checkoutLink" class="block text-center text-sm font-semibold text-brand-700 hover:text-brand-800">Skip to checkout →</a>
+    </div>
+  </aside>
+
+  <!-- ADDRESS MODAL -->
+  <div id="addressModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/50" data-close-address-modal></div>
+    <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 shrink-0">
+        <h3 class="text-lg font-bold text-slate-900">Delivery address</h3>
+        <button class="w-8 h-8 rounded-full hover:bg-slate-100 grid place-items-center text-slate-500" data-close-address-modal>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <div id="addressListView" class="flex-1 overflow-y-auto px-5 py-4 space-y-3">
+        <div id="addressList" class="space-y-3"></div>
+        <button id="showAddAddress" class="w-full flex items-center justify-center gap-2 bg-white border border-brand-300 hover:bg-brand-50 text-brand-700 font-semibold py-2.5 rounded-full transition text-sm mt-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
+          Add new address
+        </button>
+      </div>
+      <div id="addAddressView" class="hidden flex-1 flex flex-col overflow-hidden">
+        <div class="px-5 pt-4 pb-2 shrink-0 flex items-center gap-2">
+          <button id="backToAddressList" class="w-8 h-8 rounded-full hover:bg-slate-100 grid place-items-center text-slate-500">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+          </button>
+          <h4 class="font-semibold text-slate-900">Add new address</h4>
+        </div>
+        <form id="newAddressForm" class="flex-1 overflow-y-auto px-5 pb-5 space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Label</label>
+            <div class="flex gap-2">
+              <button type="button" data-label="Home" class="label-chip flex-1 text-sm py-2 rounded-full border border-brand-400 bg-brand-50 text-brand-700 font-medium">Home</button>
+              <button type="button" data-label="Work" class="label-chip flex-1 text-sm py-2 rounded-full border border-slate-200 text-slate-600 font-medium">Work</button>
+              <button type="button" data-label="Other" class="label-chip flex-1 text-sm py-2 rounded-full border border-slate-200 text-slate-600 font-medium">Other</button>
+            </div>
+          </div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">Street address</label><input type="text" placeholder="Storgatan 12" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400" /></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Apt / Suite</label><input type="text" placeholder="Lgh 1203" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">City</label><input type="text" placeholder="Stockholm" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400" /></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Postcode</label><input type="text" placeholder="111 22" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Phone</label><input type="tel" placeholder="+46 70 000 00 00" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400" /></div>
+          </div>
+          <label class="flex items-center gap-2 text-sm text-slate-600"><input type="checkbox" class="w-4 h-4 rounded border-slate-300 text-brand-500 focus:ring-brand-400" /> Set as default address</label>
+          <button type="submit" class="w-full bg-brand-500 hover:bg-brand-600 text-white font-semibold py-3 rounded-full shadow-md shadow-brand-200 transition">Save address</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIGN-IN MODAL -->
+  <div id="signInModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/50" data-close-modal></div>
+    <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 sm:p-8">
+      <button class="absolute top-4 right-4 w-8 h-8 rounded-full hover:bg-slate-100 grid place-items-center text-slate-500" data-close-modal>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+      </button>
+      <div class="text-center mb-6">
+        <div class="w-12 h-12 rounded-2xl bg-brand-100 text-brand-600 grid place-items-center mx-auto mb-3">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+        </div>
+        <h3 class="text-xl font-bold text-slate-900">Welcome back</h3>
+        <p class="text-sm text-slate-500 mt-1">Sign in to your GroceryHub account</p>
+      </div>
+      <div class="flex bg-slate-100 rounded-full p-1 mb-5">
+        <button id="tabPassword" class="flex-1 text-sm font-semibold py-2 rounded-full bg-white shadow-sm text-slate-900">Password</button>
+        <button id="tabOtp" class="flex-1 text-sm font-semibold py-2 rounded-full text-slate-600">Email OTP</button>
+      </div>
+      <form id="passwordForm" class="space-y-4">
+        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Email</label><input type="email" placeholder="du@exempel.se" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400" /></div>
+        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Password</label><input type="password" placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400" /></div>
+        <div class="flex items-center justify-between text-xs">
+          <label class="flex items-center gap-2 text-slate-600"><input type="checkbox" class="w-3.5 h-3.5 rounded border-slate-300 text-brand-500" /> Remember me</label>
+          <a href="#" class="text-brand-600 font-semibold hover:text-brand-700">Forgot password?</a>
+        </div>
+        <button type="submit" class="w-full bg-brand-500 hover:bg-brand-600 text-white font-semibold py-3 rounded-full shadow-md shadow-brand-200 transition">Sign in</button>
+      </form>
+      <form id="otpForm" class="space-y-4 hidden">
+        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Email</label><input type="email" placeholder="du@exempel.se" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400" /></div>
+        <button type="button" id="sendOtpBtn" class="w-full bg-white border border-brand-300 text-brand-700 font-semibold py-2.5 rounded-full hover:bg-brand-50 transition text-sm">Send one-time code</button>
+        <div id="otpCodeBlock" class="hidden">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Enter 6-digit code</label>
+          <div class="flex gap-2 justify-between">
+            <input type="text" maxlength="1" class="otp-input w-11 h-12 text-center rounded-xl border border-slate-200 text-lg font-bold focus:outline-none focus:ring-2 focus:ring-brand-400" />
+            <input type="text" maxlength="1" class="otp-input w-11 h-12 text-center rounded-xl border border-slate-200 text-lg font-bold focus:outline-none focus:ring-2 focus:ring-brand-400" />
+            <input type="text" maxlength="1" class="otp-input w-11 h-12 text-center rounded-xl border border-slate-200 text-lg font-bold focus:outline-none focus:ring-2 focus:ring-brand-400" />
+            <input type="text" maxlength="1" class="otp-input w-11 h-12 text-center rounded-xl border border-slate-200 text-lg font-bold focus:outline-none focus:ring-2 focus:ring-brand-400" />
+            <input type="text" maxlength="1" class="otp-input w-11 h-12 text-center rounded-xl border border-slate-200 text-lg font-bold focus:outline-none focus:ring-2 focus:ring-brand-400" />
+            <input type="text" maxlength="1" class="otp-input w-11 h-12 text-center rounded-xl border border-slate-200 text-lg font-bold focus:outline-none focus:ring-2 focus:ring-brand-400" />
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-brand-500 hover:bg-brand-600 text-white font-semibold py-3 rounded-full shadow-md shadow-brand-200 transition">Verify & sign in</button>
+      </form>
+      <p class="text-center text-sm text-slate-500 mt-6">New to GroceryHub? <a href="#" class="text-brand-600 font-semibold hover:text-brand-700">Create an account</a></p>
+    </div>
+  </div>
+
+  <!-- FULL CART PAGE -->
+  <div id="cartPage" class="hidden fixed inset-0 z-50 bg-slate-50 overflow-y-auto">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="flex items-center justify-between mb-6">
+        <h1 class="text-2xl font-bold text-slate-900">Your cart</h1>
+        <button id="closeCartPage" class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 px-3 py-2 rounded-lg hover:bg-slate-100">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+          Continue shopping
+        </button>
+      </div>
+      <div class="grid lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white rounded-3xl border border-slate-200 p-5 space-y-4" id="fullCartItems"></div>
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 h-fit">
+          <h3 class="font-bold text-slate-900 mb-4">Order summary</h3>
+          <div class="mb-4">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Promo code</label>
+            <div class="flex gap-2">
+              <input type="text" id="promoInput" placeholder="Enter code" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400" />
+              <button id="applyPromo" class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 rounded-xl">Apply</button>
+            </div>
+            <p id="promoMsg" class="text-xs mt-1.5 hidden"></p>
+          </div>
+          <div class="space-y-2 text-sm border-t border-slate-100 pt-4">
+            <div class="flex justify-between"><span class="text-slate-500">Subtotal</span><span id="summarySubtotal" class="font-semibold text-slate-900">0 kr</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Delivery</span><span class="font-semibold text-brand-600">Free</span></div>
+            <div id="discountRow" class="flex justify-between hidden"><span class="text-slate-500">Discount</span><span id="discountValue" class="font-semibold text-brand-600">-0 kr</span></div>
+            <div class="flex justify-between text-base border-t border-slate-100 pt-2 mt-2"><span class="font-bold text-slate-900">Total</span><span id="summaryTotal" class="font-extrabold text-slate-900">0 kr</span></div>
+          </div>
+          <button class="w-full mt-4 bg-brand-500 hover:bg-brand-600 text-white font-semibold py-3 rounded-full shadow-md shadow-brand-200 transition">Proceed to checkout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MAIN JAVASCRIPT ============ -->
+  <script>
+    (function () {
+      // ---------------- CART STATE ----------------
+      let cart = [
+        { name: 'Hass Avocado', price: 29, qty: 2 },
+        { name: 'Sourdough Loaf', price: 59, qty: 1 },
+      ];
+      let discountRate = 0;
+
+      const cartBadge = document.getElementById('cartBadge');
+      const cartItemsEl = document.getElementById('cartItems');
+      const cartSubtotalEl = document.getElementById('cartSubtotal');
+      const fullCartItems = document.getElementById('fullCartItems');
+      const summarySubtotal = document.getElementById('summarySubtotal');
+      const summaryTotal = document.getElementById('summaryTotal');
+      const discountRow = document.getElementById('discountRow');
+      const discountValue = document.getElementById('discountValue');
+
+      function money(n) { return Math.round(n) + ' kr'; }
+
+      function renderCart() {
+        const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+        cartBadge.textContent = totalQty;
+        cartBadge.classList.toggle('hidden', totalQty === 0);
+
+        if (cart.length === 0) {
+          cartItemsEl.innerHTML = `<div class="text-center py-12 text-slate-400"><div class="text-4xl mb-2">🛒</div><p class="text-sm">Your cart is empty</p></div>`;
+          fullCartItems.innerHTML = `<p class="text-center text-slate-400 py-8 text-sm">Your cart is empty</p>`;
+        } else {
+          cartItemsEl.innerHTML = cart.map((item, i) => `
+          <div class="flex items-center gap-3">
+            <div class="w-14 h-14 rounded-xl bg-brand-50 grid place-items-center text-2xl shrink-0">🛒</div>
+            <div class="flex-1 min-w-0"><p class="text-sm font-semibold text-slate-900 truncate">${item.name}</p><p class="text-xs text-slate-500">${money(item.price)} each</p></div>
+            <div class="flex items-center gap-1.5">
+              <button class="qty-btn w-7 h-7 rounded-full border border-slate-200 grid place-items-center text-slate-600 hover:bg-slate-50" data-i="${i}" data-d="-1">−</button>
+              <span class="w-5 text-center text-sm font-semibold">${item.qty}</span>
+              <button class="qty-btn w-7 h-7 rounded-full border border-slate-200 grid place-items-center text-slate-600 hover:bg-slate-50" data-i="${i}" data-d="1">+</button>
+            </div>
+            <button class="remove-btn text-slate-400 hover:text-red-500 ml-1" data-i="${i}">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
+            </button>
+          </div>`).join('');
+
+          fullCartItems.innerHTML = cart.map((item, i) => `
+          <div class="flex items-center gap-4 pb-4 border-b border-slate-100 last:border-0 last:pb-0">
+            <div class="w-16 h-16 rounded-2xl bg-brand-50 grid place-items-center text-3xl shrink-0">🛒</div>
+            <div class="flex-1 min-w-0"><p class="text-sm font-semibold text-slate-900">${item.name}</p><p class="text-xs text-slate-500 mt-0.5">${money(item.price)} each</p></div>
+            <div class="flex items-center gap-2">
+              <button class="qty-btn w-8 h-8 rounded-full border border-slate-200 grid place-items-center text-slate-600 hover:bg-slate-50" data-i="${i}" data-d="-1">−</button>
+              <span class="w-6 text-center text-sm font-semibold">${item.qty}</span>
+              <button class="qty-btn w-8 h-8 rounded-full border border-slate-200 grid place-items-center text-slate-600 hover:bg-slate-50" data-i="${i}" data-d="1">+</button>
+            </div>
+            <div class="w-20 text-right font-bold text-slate-900">${money(item.price * item.qty)}</div>
+            <button class="remove-btn text-slate-400 hover:text-red-500" data-i="${i}">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
+            </button>
+          </div>`).join('');
+        }
+
+        const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+        const discount = subtotal * discountRate;
+        const total = subtotal - discount;
+
+        cartSubtotalEl.textContent = money(subtotal);
+        summarySubtotal.textContent = money(subtotal);
+        summaryTotal.textContent = money(total);
+
+        if (discount > 0) {
+          discountRow.classList.remove('hidden');
+          discountValue.textContent = '-' + money(discount);
+        } else {
+          discountRow.classList.add('hidden');
+        }
+
+        document.querySelectorAll('.qty-btn').forEach(btn => {
+          btn.onclick = () => {
+            const i = +btn.dataset.i, d = +btn.dataset.d;
+            cart[i].qty = Math.max(1, cart[i].qty + d);
+            renderCart();
+          };
+        });
+        document.querySelectorAll('.remove-btn').forEach(btn => {
+          btn.onclick = () => {
+            cart.splice(+btn.dataset.i, 1);
+            renderCart();
+          };
+        });
+      }
+
+      // ---------------- DRAWER HELPERS ----------------
+      function openDrawer(drawer, backdrop) {
+        drawer.classList.remove('translate-x-full');
+        backdrop.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+      function closeDrawer(drawer, backdrop) {
+        drawer.classList.add('translate-x-full');
+        backdrop.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+      function openLeftDrawer(drawer, backdrop) {
+        drawer.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+      function closeLeftDrawer(drawer, backdrop) {
+        drawer.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+
+      // ---------------- CART DRAWER ----------------
+      const cartDrawer = document.getElementById('cartDrawer');
+      const cartBackdrop = document.getElementById('cartBackdrop');
+      document.getElementById('openCart').onclick = () => { renderCart(); openDrawer(cartDrawer, cartBackdrop); };
+      document.getElementById('closeCart').onclick = () => closeDrawer(cartDrawer, cartBackdrop);
+      cartBackdrop.onclick = () => closeDrawer(cartDrawer, cartBackdrop);
+
+      // ---------------- MOBILE MENU ----------------
+      const mobileMenu = document.getElementById('mobileMenu');
+      const mobileMenuBackdrop = document.getElementById('mobileMenuBackdrop');
+      document.getElementById('openMobileMenu').onclick = () => openLeftDrawer(mobileMenu, mobileMenuBackdrop);
+      document.getElementById('closeMobileMenu').onclick = () => closeLeftDrawer(mobileMenu, mobileMenuBackdrop);
+      mobileMenuBackdrop.onclick = () => closeLeftDrawer(mobileMenu, mobileMenuBackdrop);
+
+      // ---------------- FULL CART PAGE ----------------
+      const cartPage = document.getElementById('cartPage');
+      function openCartPage() {
+        closeDrawer(cartDrawer, cartBackdrop);
+        renderCart();
+        cartPage.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+      document.getElementById('viewCartBtn').onclick = openCartPage;
+      document.getElementById('promoLink').onclick = (e) => { e.preventDefault(); openCartPage(); };
+      document.getElementById('closeCartPage').onclick = () => {
+        cartPage.classList.add('hidden');
+        document.body.style.overflow = '';
+      };
+
+      document.getElementById('applyPromo').onclick = () => {
+        const code = document.getElementById('promoInput').value.trim().toUpperCase();
+        const msg = document.getElementById('promoMsg');
+        msg.classList.remove('hidden');
+        if (code === 'SAVE10') {
+          discountRate = 0.10;
+          msg.textContent = '✅ SAVE10 applied — 10% off';
+          msg.className = 'text-xs mt-1.5 text-brand-600 font-medium';
+        } else if (code === '') {
+          msg.textContent = 'Enter a promo code';
+          msg.className = 'text-xs mt-1.5 text-red-500';
+        } else {
+          discountRate = 0;
+          msg.textContent = '❌ Invalid code';
+          msg.className = 'text-xs mt-1.5 text-red-500';
+        }
+        renderCart();
+      };
+
+      // ---------------- ADDRESS MODAL ----------------
+      const addressModal = document.getElementById('addressModal');
+      const addressList = document.getElementById('addressList');
+      const addressLabel = document.getElementById('addressLabel');
+      const addressListView = document.getElementById('addressListView');
+      const addAddressView = document.getElementById('addAddressView');
+
+      let addresses = [
+        { label: 'Home', line: 'Storgatan 12, Lgh 1203', city: 'Stockholm, 111 22', isDefault: true },
+        { label: 'Work', line: 'Kungsgatan 44, Floor 3', city: 'Stockholm, 111 35', isDefault: false },
+        { label: 'Cabin', line: 'Storgatan 8', city: 'Linköping, 582 22', isDefault: false },
+      ];
+
+      function renderAddresses() {
+        addressList.innerHTML = addresses.map((a, i) => `
+        <button class="addr-option w-full flex items-start gap-3 p-3 rounded-2xl border ${a.isDefault ? 'border-brand-400 bg-brand-50' : 'border-slate-200 hover:border-slate-300'} text-left" data-i="${i}">
+          <span class="w-9 h-9 rounded-xl ${a.isDefault ? 'bg-brand-500 text-white' : 'bg-slate-100 text-slate-500'} grid place-items-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </span>
+          <span class="flex-1 min-w-0">
+            <span class="flex items-center gap-2">
+              <span class="text-sm font-semibold text-slate-900">${a.label}</span>
+              ${a.isDefault ? '<span class="text-[10px] font-bold bg-brand-500 text-white px-1.5 py-0.5 rounded-full">Default</span>' : ''}
+            </span>
+            <span class="block text-xs text-slate-500 mt-0.5 truncate">${a.line}</span>
+            <span class="block text-xs text-slate-400 truncate">${a.city}</span>
+          </span>
+        </button>`).join('');
+
+        document.querySelectorAll('.addr-option').forEach(btn => {
+          btn.onclick = () => {
+            const i = +btn.dataset.i;
+            addresses.forEach((a, j) => a.isDefault = (j === i));
+            addressLabel.textContent = addresses[i].label;
+            zoneBannerDismissed = false;
+            renderAddresses();
+            closeAddressModal();
+            validateAddressAgainstStore();
+          };
+        });
+      }
+
+      function openAddressModal() {
+        addressListView.classList.remove('hidden');
+        addAddressView.classList.add('hidden');
+        renderAddresses();
+        addressModal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+      function closeAddressModal() {
+        addressModal.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+
+      document.getElementById('openAddress').onclick = openAddressModal;
+      addressModal.querySelectorAll('[data-close-address-modal]').forEach(el => el.onclick = closeAddressModal);
+
+      document.getElementById('showAddAddress').onclick = () => {
+        addressListView.classList.add('hidden');
+        addAddressView.classList.remove('hidden');
+      };
+      document.getElementById('backToAddressList').onclick = () => {
+        addAddressView.classList.add('hidden');
+        addressListView.classList.remove('hidden');
+      };
+
+      document.querySelectorAll('.label-chip').forEach(chip => {
+        chip.onclick = () => {
+          document.querySelectorAll('.label-chip').forEach(c => {
+            c.className = 'label-chip flex-1 text-sm py-2 rounded-full border border-slate-200 text-slate-600 font-medium';
+          });
+          chip.className = 'label-chip flex-1 text-sm py-2 rounded-full border border-brand-400 bg-brand-50 text-brand-700 font-medium';
+        };
+      });
+
+      document.getElementById('newAddressForm').onsubmit = (e) => {
+        e.preventDefault();
+        const active = document.querySelector('.label-chip.bg-brand-50');
+        const label = active ? active.dataset.label : 'Other';
+        addresses.push({ label, line: 'New address', city: 'Stockholm, 111 22', isDefault: false });
+        addAddressView.classList.add('hidden');
+        addressListView.classList.remove('hidden');
+        zoneBannerDismissed = false;
+        renderAddresses();
+        validateAddressAgainstStore();
+      };
+
+      // ---------------- SIGN-IN MODAL ----------------
+      const signInModal = document.getElementById('signInModal');
+      function openSignIn() { signInModal.classList.remove('hidden'); document.body.style.overflow = 'hidden'; }
+      function closeSignIn() { signInModal.classList.add('hidden'); document.body.style.overflow = ''; }
+      document.getElementById('openSignIn').onclick = openSignIn;
+      document.getElementById('ctaSignIn').onclick = openSignIn;
+      document.getElementById('ctaSignUp').onclick = openSignIn;
+      document.getElementById('mobileSignIn').onclick = () => { closeLeftDrawer(mobileMenu, mobileMenuBackdrop); openSignIn(); };
+      signInModal.querySelectorAll('[data-close-modal]').forEach(el => el.onclick = closeSignIn);
+
+      const tabPassword = document.getElementById('tabPassword');
+      const tabOtp = document.getElementById('tabOtp');
+      const passwordForm = document.getElementById('passwordForm');
+      const otpForm = document.getElementById('otpForm');
+
+      tabPassword.onclick = () => {
+        tabPassword.className = 'flex-1 text-sm font-semibold py-2 rounded-full bg-white shadow-sm text-slate-900';
+        tabOtp.className = 'flex-1 text-sm font-semibold py-2 rounded-full text-slate-600';
+        passwordForm.classList.remove('hidden');
+        otpForm.classList.add('hidden');
+      };
+      tabOtp.onclick = () => {
+        tabOtp.className = 'flex-1 text-sm font-semibold py-2 rounded-full bg-white shadow-sm text-slate-900';
+        tabPassword.className = 'flex-1 text-sm font-semibold py-2 rounded-full text-slate-600';
+        otpForm.classList.remove('hidden');
+        passwordForm.classList.add('hidden');
+      };
+
+      document.getElementById('sendOtpBtn').onclick = () => {
+        document.getElementById('otpCodeBlock').classList.remove('hidden');
+        document.querySelector('.otp-input').focus();
+      };
+      document.querySelectorAll('.otp-input').forEach((inp, idx, arr) => {
+        inp.oninput = () => { if (inp.value && idx < arr.length - 1) arr[idx + 1].focus(); };
+        inp.onkeydown = (e) => { if (e.key === 'Backspace' && !inp.value && idx > 0) arr[idx - 1].focus(); };
+      });
+
+      passwordForm.onsubmit = (e) => { e.preventDefault(); closeSignIn(); };
+      otpForm.onsubmit = (e) => { e.preventDefault(); closeSignIn(); };
+
+      // ---------------- LANGUAGE ----------------
+      const langBtn = document.getElementById('langBtn');
+      const langDropdown = document.getElementById('langDropdown');
+      const langLabel = document.getElementById('langLabel');
+      const langBtnMobile = document.getElementById('langBtnMobile');
+      const langDropdownMobile = document.getElementById('langDropdownMobile');
+      const langLabelMobile = document.getElementById('langLabelMobile');
+
+      if (langBtn) {
+        langBtn.onclick = (e) => { e.stopPropagation(); langDropdown.classList.toggle('hidden'); };
+        document.addEventListener('click', (e) => {
+          if (!langDropdown.contains(e.target) && !langBtn.contains(e.target)) langDropdown.classList.add('hidden');
+        });
+      }
+      if (langBtnMobile) {
+        langBtnMobile.onclick = (e) => { e.stopPropagation(); langDropdownMobile.classList.toggle('hidden'); };
+      }
+
+      function setLanguage(code, fullName) {
+        if (langLabel) langLabel.textContent = code;
+        if (langLabelMobile) langLabelMobile.textContent = fullName;
+        document.querySelectorAll('.lang-check, .lang-check-mobile').forEach(c => c.classList.add('hidden'));
+        const langKey = code === 'EN' ? 'en' : 'sv';
+        const dCheck = document.querySelector(`.lang-option[data-lang="${langKey}"] .lang-check`);
+        if (dCheck) dCheck.classList.remove('hidden');
+        const mCheck = document.querySelector(`.lang-option-mobile[data-lang="${langKey}"] .lang-check-mobile`);
+        if (mCheck) mCheck.classList.remove('hidden');
+        if (langDropdown) langDropdown.classList.add('hidden');
+        if (langDropdownMobile) langDropdownMobile.classList.add('hidden');
+      }
+
+      document.querySelectorAll('.lang-option').forEach(btn => {
+        btn.onclick = () => setLanguage(btn.dataset.code, btn.textContent.trim().replace('✓', '').trim());
+      });
+      document.querySelectorAll('.lang-option-mobile').forEach(btn => {
+        btn.onclick = () => setLanguage(btn.dataset.code, btn.dataset.full);
+      });
+
+      // ---------------- STORE PICKER ----------------
+      const storePickerBtn = document.getElementById('storePickerBtn');
+      const storeDropdown = document.getElementById('storeDropdown');
+      const storePickerLabel = document.getElementById('storePickerLabel');
+      const searchStoreChip = document.getElementById('searchStoreChip');
+      const searchStoreChipName = document.getElementById('searchStoreChipName');
+      const shoppingAtChip = document.getElementById('shoppingAtChip');
+
+      const SINGLE_STORE_MODE = false;
+      let zoneBannerDismissed = false;
+
+      function validateAddressAgainstStore() {
+        const banner = document.getElementById('zoneBanner');
+        const textEl = document.getElementById('zoneBannerText');
+        const dot = document.getElementById('addressWarningDot');
+        const storeLbl = document.getElementById('storePickerLabel')?.textContent || '';
+        if (!banner || !textEl) return;
+
+        const checked = document.querySelector('.store-option .store-check:not(.hidden)');
+        const btn = checked ? checked.closest('.store-option') : null;
+        const city = btn ? btn.dataset.city : null;
+        const currentAddr = addresses.find(a => a.label === addressLabel.textContent) || addresses[0];
+        const outOfZone = city && currentAddr && !currentAddr.city.startsWith(city);
+
+        if (!outOfZone) {
+          banner.classList.add('hidden');
+          if (dot) dot.classList.add('hidden');
+          return;
+        }
+        textEl.innerHTML = `Your delivery address <strong>${currentAddr.label}</strong> isn't in <strong>${storeLbl}</strong>'s delivery area.`;
+        if (dot) dot.classList.remove('hidden');
+        if (!zoneBannerDismissed) banner.classList.remove('hidden');
+      }
+
+      document.getElementById('zoneBannerChangeAddr').onclick = () => openAddressModal();
+      document.getElementById('zoneBannerSwitchStore').onclick = (e) => {
+        e.stopPropagation();
+        storeDropdown.classList.remove('hidden');
+      };
+      document.getElementById('zoneBannerDismiss').onclick = () => {
+        zoneBannerDismissed = true;
+        document.getElementById('zoneBanner').classList.add('hidden');
+      };
+
+      function setStoreUI(storeId, label) {
+        storePickerLabel.textContent = label;
+        if (shoppingAtChip) shoppingAtChip.textContent = label;
+        if (searchStoreChipName) searchStoreChipName.textContent = label;
+        if (searchStoreChip) searchStoreChip.classList.remove('hidden');
+        document.querySelectorAll('.store-check').forEach(c => c.classList.add('hidden'));
+        const active = document.querySelector(`.store-option[data-store="${storeId}"] .store-check`);
+        if (active) active.classList.remove('hidden');
+      }
+
+      if (SINGLE_STORE_MODE) {
+        storePickerBtn.disabled = true;
+        storePickerBtn.classList.add('cursor-default');
+        document.getElementById('storePickerChevron')?.remove();
+      } else {
+        storePickerBtn.onclick = (e) => { e.stopPropagation(); storeDropdown.classList.toggle('hidden'); };
+        document.addEventListener('click', (e) => {
+          if (e.target.closest('#zoneBannerSwitchStore')) return;
+          if (!storeDropdown.contains(e.target) && !storePickerBtn.contains(e.target)) {
+            storeDropdown.classList.add('hidden');
+          }
+        });
+
+        function applyStoreFilter(storeId, label) {
+          zoneBannerDismissed = false;
+          setStoreUI(storeId, label);
+          if (typeof window.__ghOnStoreChange === 'function') window.__ghOnStoreChange();
+          validateAddressAgainstStore();
+          heroRefreshSlides();
+        }
+
+        document.querySelectorAll('.store-option').forEach(btn => {
+          btn.onclick = () => {
+            applyStoreFilter(btn.dataset.store, btn.dataset.label);
+            storeDropdown.classList.add('hidden');
+          };
+        });
+      }
+
+      // ---------------- ADD TO CART ----------------
+      document.querySelectorAll('.add-to-cart').forEach(btn => {
+        btn.onclick = () => {
+          const name = btn.dataset.name;
+          const price = parseFloat(btn.dataset.price);
+          const existing = cart.find(i => i.name === name);
+          if (existing) existing.qty += 1;
+          else cart.push({ name, price, qty: 1 });
+          renderCart();
+        };
+      });
+
+      // ---------------- HERO CAROUSEL (unchanged) ----------------
+      const heroSlides = [
+        { layout: 'split', theme: 'brand', eyebrow: '12 local stores · 1,400+ products', title: 'Fresh groceries from <span class="text-brand-600">local stores</span>, delivered to your door.', body: 'Shop from multiple neighborhood grocers in one place. Compare prices, support local businesses, and get everything in a single delivery.', primaryCta: { label: 'Start shopping', action: 'scroll', target: '#products' }, secondaryCta: { label: 'Browse stores', action: 'link', href: '#' }, image: null, emoji: null, featuredStore: true },
+        { layout: 'centered', theme: 'deal', eyebrow: 'This week’s deal', title: 'Get 10% off your first order', body: 'Use code <strong>SAVE10</strong> at checkout. Applies to your whole cart — no minimum spend.', primaryCta: { label: 'Apply SAVE10', action: 'promo', code: 'SAVE10' }, secondaryCta: { label: 'Shop deals', action: 'scroll', target: '#products' }, image: null, emoji: '🎉' },
+        { layout: 'centered', theme: 'light', eyebrow: 'Delivery', title: 'Free delivery on orders over 350 kr', body: 'Order before 2pm for same-day delivery from your neighborhood store.', primaryCta: { label: 'Start shopping', action: 'scroll', target: '#products' }, secondaryCta: null, image: null, emoji: '🚚' },
+      ];
+
+      const heroCarousel = document.getElementById('heroCarousel');
+      const heroSlidesEl = document.getElementById('heroSlides');
+      const heroDotsEl = document.getElementById('heroDots');
+      const heroPrevBtn = document.getElementById('heroPrev');
+      const heroNextBtn = document.getElementById('heroNext');
+      const heroPauseBtn = document.getElementById('heroPause');
+      const heroPauseIcon = document.getElementById('heroPauseIcon');
+      const heroStatusEl = document.getElementById('heroStatus');
+
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const AUTOPLAY_MS = 5000;
+      let heroIndex = 0;
+      let heroTimer = null;
+      let heroPaused = prefersReducedMotion.matches;
+
+      const HERO_THEMES = {
+        brand: { wrap: 'bg-gradient-to-br from-brand-50 via-white to-slate-50', title: 'text-slate-900', body: 'text-slate-600', eyebrow: 'text-brand-700 bg-brand-100', chip: 'bg-brand-500' },
+        dark: { wrap: 'bg-slate-900', title: 'text-white', body: 'text-slate-300', eyebrow: 'text-white/90 bg-white/10', chip: 'bg-brand-500' },
+        light: { wrap: 'bg-white', title: 'text-slate-900', body: 'text-slate-600', eyebrow: 'text-brand-700 bg-brand-50', chip: 'bg-brand-500' },
+        deal: { wrap: 'bg-gradient-to-br from-brand-50 via-white to-brand-50', title: 'text-slate-900', body: 'text-slate-600', eyebrow: 'text-brand-700 bg-brand-100', chip: 'bg-brand-500' },
+      };
+
+      function selectedStore() {
+        const checked = document.querySelector('.store-option .store-check:not(.hidden)');
+        const btn = checked ? checked.closest('.store-option') : null;
+        if (!btn) return { id: null, label: storePickerLabel?.textContent || 'Green Valley · Stockholm', initials: 'GV' };
+        const label = btn.dataset.label;
+        const initials = label.split('·')[0].trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+        return { id: btn.dataset.store, label, initials };
+      }
+
+      function heroFeaturedCardMarkup() {
+        const store = selectedStore();
+        const cards = Array.from(document.querySelectorAll(`.product-card[data-store="${store.id}"]`)).slice(0, 3);
+        const tiles = cards.map(card => {
+          const emoji = card.querySelector('span.text-5xl')?.textContent?.trim() || '🛒';
+          const name = card.querySelector('h3')?.textContent?.trim() || '';
+          const price = card.querySelector('.text-base.font-extrabold')?.textContent?.trim() || '';
+          return `<div class="bg-slate-50 rounded-xl p-3 text-center"><div class="text-2xl">${emoji}</div><p class="text-[11px] text-slate-600 mt-1 truncate">${name}</p><p class="text-xs font-bold text-slate-900">${price}</p></div>`;
+        }).join('');
+        return `
+    <div class="relative hidden lg:block">
+      <div class="absolute -top-6 -right-6 w-72 h-72 bg-brand-200/40 rounded-full blur-3xl"></div>
+      <div class="relative bg-white rounded-3xl shadow-xl border border-slate-100 p-6 rotate-1">
+        <div class="flex items-center justify-between mb-4"><span class="text-sm font-semibold text-slate-700">Featured store</span><span class="text-xs text-brand-600 font-medium">Open now</span></div>
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-12 h-12 rounded-xl bg-brand-100 text-brand-600 grid place-items-center font-bold">${store.initials}</div>
+          <div><p class="font-semibold text-slate-900">${store.label}</p><p class="text-xs text-slate-500">⭐ 4.8 · 2.1 km away</p></div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">${tiles}</div>
+      </div>
+    </div>`;
+      }
+
+      function heroSlideMarkup(slide, i, total) {
+        const t = HERO_THEMES[slide.theme] || HERO_THEMES.brand;
+        const headingTag = i === 0 ? 'h1' : 'h2';
+        const ctaBtn = (cta, primary) => {
+          if (!cta) return '';
+          const cls = primary
+            ? 'inline-flex items-center gap-2 bg-brand-500 hover:bg-brand-600 text-white font-semibold px-6 py-3 rounded-full shadow-lg shadow-brand-200 transition'
+            : 'inline-flex items-center gap-2 bg-white hover:bg-slate-50 text-slate-800 font-semibold px-6 py-3 rounded-full border border-slate-200 transition';
+          const arrow = primary ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>' : '';
+          return `<button type="button" class="hero-cta ${cls}" data-slide="${i}" data-action="${cta.action}" data-target="${cta.target || ''}" data-href="${cta.href || ''}" data-code="${cta.code || ''}">${cta.label}${arrow}</button>`;
+        };
+
+        const visual = slide.image
+          ? `<div class="relative hidden lg:block"><img src="${slide.image}" alt="" class="w-full h-72 object-cover rounded-3xl shadow-xl border border-slate-100" /></div>`
+          : slide.featuredStore
+            ? heroFeaturedCardMarkup()
+            : slide.emoji
+              ? `<div class="relative hidden lg:grid place-items-center"><div class="text-[10rem] leading-none select-none" aria-hidden="true">${slide.emoji}</div></div>`
+              : '';
+
+        const isCentered = slide.layout === 'centered';
+        const leftCol = isCentered ? 'lg:col-span-2 text-center max-w-2xl mx-auto' : '';
+        const ctas = `<div class="mt-8 flex flex-wrap gap-3 ${isCentered ? 'justify-center' : ''}">${ctaBtn(slide.primaryCta, true)}${ctaBtn(slide.secondaryCta, false)}</div>`;
+
+        return `
+    <div class="hero-slide absolute inset-0 flex transition-opacity duration-500 ease-out opacity-0 pointer-events-none ${t.wrap}"
+      role="group" aria-roledescription="slide" aria-label="${i + 1} of ${total}" data-index="${i}">
+      <div class="w-full grid ${isCentered ? 'grid-cols-1' : 'lg:grid-cols-2'} gap-10 items-center content-center pb-12 sm:pb-10">
+        <div class="${leftCol}">
+          ${slide.eyebrow ? `<span class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full ${t.eyebrow}">${slide.eyebrow}</span>` : ''}
+          <${headingTag} class="mt-4 text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight ${t.title} leading-tight">${slide.title}</${headingTag}>
+          ${slide.body ? `<p class="mt-4 text-base sm:text-lg ${t.body} ${isCentered ? 'mx-auto' : 'max-w-lg'}">${slide.body}</p>` : ''}
+          ${ctas}
+        </div>
+        ${isCentered ? '' : visual}
+      </div>
+    </div>`;
+      }
+
+      function heroRenderSlides() {
+        heroSlidesEl.innerHTML = heroSlides.map((s, i) => heroSlideMarkup(s, i, heroSlides.length)).join('');
+        heroDotsEl.innerHTML = heroSlides.map((_, i) =>
+          `<button type="button" role="tab" aria-label="Slide ${i + 1}" data-dot="${i}"
+      class="hero-dot w-2.5 h-2.5 rounded-full bg-slate-300 hover:bg-slate-400 transition focus:outline-none focus:ring-2 focus:ring-brand-400"></button>`
+        ).join('');
+
+        heroDotsEl.querySelectorAll('.hero-dot').forEach(dot => {
+          dot.onclick = () => heroGoTo(+dot.dataset.dot, true);
+        });
+
+        heroSlidesEl.querySelectorAll('.hero-cta').forEach(btn => {
+          btn.onclick = () => {
+            const { action, target, href, code } = btn.dataset;
+            if (action === 'scroll' && target) document.querySelector(target)?.scrollIntoView({ behavior: 'smooth' });
+            else if (action === 'link' && href) window.location.href = href;
+            else if (action === 'promo' && code) {
+              const promoInput = document.getElementById('promoInput');
+              if (promoInput) promoInput.value = code;
+              document.getElementById('promoLink')?.click();
+            }
+          };
+        });
+      }
+
+      function heroApplyVisibility() {
+        heroSlidesEl.querySelectorAll('.hero-slide').forEach((el, i) => {
+          const active = i === heroIndex;
+          el.classList.toggle('opacity-100', active);
+          el.classList.toggle('opacity-0', !active);
+          el.classList.toggle('pointer-events-none', !active);
+          el.setAttribute('aria-hidden', String(!active));
+          el.querySelectorAll('a, button').forEach(focusable => { focusable.tabIndex = active ? 0 : -1; });
+        });
+        heroDotsEl.querySelectorAll('.hero-dot').forEach((dot, i) => {
+          const active = i === heroIndex;
+          dot.classList.toggle('bg-brand-500', active);
+          dot.classList.toggle('bg-slate-300', !active);
+          dot.setAttribute('aria-selected', String(active));
+          dot.setAttribute('aria-current', active ? 'true' : 'false');
+        });
+      }
+
+      function heroGoTo(index, manual = false) {
+        heroIndex = (index + heroSlides.length) % heroSlides.length;
+        heroApplyVisibility();
+        if (manual) {
+          heroStatusEl.textContent = `Slide ${heroIndex + 1} of ${heroSlides.length}`;
+          heroRestartTimer();
+        }
+      }
+
+      function heroRestartTimer() {
+        if (heroTimer) clearInterval(heroTimer);
+        if (heroPaused || heroSlides.length < 2) return;
+        heroTimer = setInterval(() => heroGoTo(heroIndex + 1), AUTOPLAY_MS);
+      }
+
+      function heroSetPaused(paused) {
+        heroPaused = paused;
+        heroPauseBtn.setAttribute('aria-pressed', String(paused));
+        heroPauseBtn.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
+        heroPauseIcon.innerHTML = paused
+          ? '<path d="M8 5v14l11-7z"/>'
+          : '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
+        heroRestartTimer();
+      }
+
+      heroPrevBtn.onclick = () => heroGoTo(heroIndex - 1, true);
+      heroNextBtn.onclick = () => heroGoTo(heroIndex + 1, true);
+      heroPauseBtn.onclick = () => heroSetPaused(!heroPaused);
+      heroCarousel.addEventListener('mouseenter', () => { if (!heroPaused) { clearInterval(heroTimer); heroTimer = null; } });
+      heroCarousel.addEventListener('mouseleave', () => heroRestartTimer());
+      heroCarousel.addEventListener('focusin', () => { if (!heroPaused) { clearInterval(heroTimer); heroTimer = null; } });
+      heroCarousel.addEventListener('focusout', () => heroRestartTimer());
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) { clearInterval(heroTimer); heroTimer = null; }
+        else heroRestartTimer();
+      });
+
+      let heroTouchX = null;
+      heroCarousel.addEventListener('touchstart', (e) => { heroTouchX = e.touches[0].clientX; }, { passive: true });
+      heroCarousel.addEventListener('touchend', (e) => {
+        if (heroTouchX == null) return;
+        const dx = e.changedTouches[0].clientX - heroTouchX;
+        if (Math.abs(dx) > 40) heroGoTo(heroIndex + (dx < 0 ? 1 : -1), true);
+        heroTouchX = null;
+      }, { passive: true });
+
+      if (prefersReducedMotion.addEventListener) {
+        prefersReducedMotion.addEventListener('change', (e) => heroSetPaused(e.matches));
+      } else if (prefersReducedMotion.addListener) {
+        prefersReducedMotion.addListener((e) => heroSetPaused(e.matches));
+      }
+
+      function heroRefreshSlides() {
+        heroRenderSlides();
+        heroApplyVisibility();
+      }
+
+      heroRenderSlides();
+      heroApplyVisibility();
+      heroSetPaused(heroPaused);
+
+      // ---------------- INIT ----------------
+      renderCart();
+      renderAddresses();
+      validateAddressAgainstStore();
+    })();
+  </script>
+
+  <!-- ============ CATEGORY PAGE + BAR LOGIC ============ -->
+  <script>
+    (function () {
+      const taxonomy = [
+        { name: 'Fruits', icon: '🍎' },
+        { name: 'Vegetables', icon: '🥕' },
+        { name: 'Dairy', icon: '🥛' },
+        { name: 'Bakery', icon: '🍞' },
+        { name: 'Meat', icon: '🥩' },
+        { name: 'Seafood', icon: '🐟' },
+        { name: 'Beverages', icon: '🧃' },
+        { name: 'Pantry', icon: '🥫' },
+        { name: 'Frozen', icon: '🧊' },
+        { name: 'Household', icon: '🧽' }
+      ];
+
+      const products = [...document.querySelectorAll('.product-card')];
+      const productGrid = document.getElementById('productGrid');
+      const catPageGrid = document.getElementById('catPageGrid');
+
+      const homeContent = document.getElementById('homeContent');
+      const heroSection = document.getElementById('heroSection');
+      const categoryPage = document.getElementById('categoryPage');
+
+      const barLinks = document.getElementById('categoryBarLinks');
+      const mobileBarLinks = document.getElementById('mobileCategoryBarLinks');
+      const allBtn = document.getElementById('allCategoriesBtn');
+      const mobileAllBtn = document.getElementById('mobileAllCategoriesBtn');
+
+      const bcLeaf = document.getElementById('bcLeaf');
+      const catPageTree = document.getElementById('catPageTree');
+      const catResultCount = document.getElementById('catResultCount');
+      const catPageEmpty = document.getElementById('catPageEmpty');
+
+      const catSortSelect = document.getElementById('catSortSelect');
+      const catShowSelect = document.getElementById('catShowSelect');
+      const viewToggles = document.querySelectorAll('.view-toggle');
+
+      let viewMode = 'grid';
+      let state = {
+        page: 'home',          // 'home' | 'category'
+        category: null,        // selected top-level category or null for all
+        subcategory: null,     // selected sub-category or null
+        collection: 'all',     // 'all' | 'deals' | 'organic'
+      };
+
+      function currentStoreId() {
+        const active = document.querySelector('.store-option .store-check:not(.hidden)');
+        return active?.closest('.store-option')?.dataset.store || 'green-valley';
+      }
+      function currentStoreName() {
+        return document.getElementById('storePickerLabel')?.textContent?.trim() || 'your selected store';
+      }
+      function storeProducts() { return products.filter(p => p.dataset.store === currentStoreId()); }
+      function categorySubs(name) {
+        return [...new Set(
+          storeProducts()
+            .filter(p => p.dataset.category === name)
+            .map(p => (p.dataset.subcategory || '').trim())
+            .filter(Boolean)
+        )];
+      }
+      function categoryProducts(name) {
+        return storeProducts().filter(p => p.dataset.category === name);
+      }
+      function isFlat(name) { return categorySubs(name).length === 0; }
+
+      function productPrice(p) {
+        const el = p.querySelector('.text-base.font-extrabold');
+        const m = el ? el.textContent.match(/(\d+)/) : null;
+        return m ? +m[1] : 0;
+      }
+      function productName(p) {
+        return p.querySelector('h3')?.textContent?.trim() || '';
+      }
+
+      // ---------------- BAR LINKS ----------------
+      function renderBarLinks() {
+        const available = new Set(storeProducts().map(p => p.dataset.category));
+        const categories = taxonomy.filter(c => available.has(c.name));
+
+        barLinks.innerHTML = categories.map(c => `
+          <button type="button" class="cat-bar-link inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700 px-3 py-2 rounded-full transition focus:outline-none focus:ring-2 focus:ring-brand-400"
+            data-cat="${c.name}">
+            <span class="text-base leading-none" aria-hidden="true">${c.icon}</span>${c.name}
+          </button>`).join('');
+
+        mobileBarLinks.innerHTML = categories.map(c => `
+          <button type="button" class="cat-bar-link inline-flex items-center gap-1 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 px-2.5 py-1.5 rounded-full shrink-0"
+            data-cat="${c.name}">
+            <span aria-hidden="true">${c.icon}</span>${c.name}
+          </button>`).join('');
+
+        [barLinks, mobileBarLinks].forEach(container => {
+          container.querySelectorAll('.cat-bar-link').forEach(btn => {
+            btn.addEventListener('click', () => goToCategory(btn.dataset.cat, null));
+          });
+        });
+
+        syncBarActive();
+      }
+
+      function syncBarActive() {
+        const isCatPage = state.page === 'category' && state.collection === 'category';
+        allBtn.classList.toggle('is-active', state.page === 'category' && !state.category && state.collection === 'all');
+        barLinks.querySelectorAll('.cat-bar-link').forEach(btn => {
+          btn.classList.toggle('is-active', isCatPage && btn.dataset.cat === state.category);
+        });
+        mobileBarLinks.querySelectorAll('.cat-bar-link').forEach(btn => {
+          btn.classList.toggle('is-active', isCatPage && btn.dataset.cat === state.category);
+        });
+        mobileAllBtn.classList.toggle('is-active', state.page === 'category' && !state.category);
+      }
+
+      // ---------------- PAGE VISIBILITY ----------------
+      function showHome() {
+        state.page = 'home';
+        categoryPage.classList.add('hidden');
+        homeContent.classList.remove('hidden');
+        heroSection.classList.remove('hidden');
+        syncBarActive();
+        // return product cards back to home grid
+        products.forEach(p => { if (p.parentElement !== productGrid) productGrid.appendChild(p); });
+        applyHomeFilters();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function showCategoryPage() {
+        state.page = 'category';
+        homeContent.classList.add('hidden');
+        heroSection.classList.add('hidden');
+        categoryPage.classList.remove('hidden');
+        syncBarActive();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // ---------------- FILTERING (home) ----------------
+      function applyHomeFilters() {
+        products.forEach(p => {
+          const inStore = p.dataset.store === currentStoreId();
+          let match = inStore;
+          if (state.collection === 'deals') match = inStore && p.dataset.deal === 'true';
+          else if (state.collection === 'organic') match = inStore && p.dataset.organic === 'true';
+          p.classList.toggle('hidden', !match);
+        });
+        document.querySelectorAll('[data-quickfilter]').forEach(btn => {
+          const active = btn.dataset.quickfilter === state.collection;
+          btn.className = active
+            ? 'text-xs font-semibold px-3 py-1.5 rounded-full bg-brand-500 text-white'
+            : 'text-xs font-semibold px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600 hover:border-brand-300';
+        });
+      }
+
+      // ---------------- CATEGORY PAGE ----------------
+      function goToCategory(category, subcategory = null) {
+        state.category = category;
+        state.subcategory = subcategory;
+        state.collection = 'category';
+        showCategoryPage();
+        renderCategoryPage();
+      }
+
+      function goToAllCategories() {
+        state.category = null;
+        state.subcategory = null;
+        state.collection = 'all';
+        showCategoryPage();
+        renderCategoryPage();
+      }
+
+      function renderCategoryPage() {
+        // Move all product cards into the category page grid (they stay in DOM)
+        products.forEach(p => { if (p.parentElement !== catPageGrid) catPageGrid.appendChild(p); });
+
+        // Breadcrumb
+        if (!state.category) {
+          bcLeaf.textContent = 'All Categories';
+        } else if (state.subcategory) {
+          bcLeaf.textContent = `${state.category} / ${state.subcategory}`;
+        } else {
+          bcLeaf.textContent = state.category;
+        }
+
+        renderCategoryTree();
+        applyCategoryFilter();
+      }
+
+      function renderCategoryTree() {
+        const available = new Set(storeProducts().map(p => p.dataset.category));
+        const categories = taxonomy.filter(c => available.has(c.name));
+
+        catPageTree.innerHTML = categories.map(c => {
+          const subs = categorySubs(c.name);
+          const flat = subs.length === 0;
+          const activeCat = state.category === c.name;
+          const isOpen = activeCat; // active expanded, others collapsed
+
+          const nestedBody = subs.map(sub => {
+            const active = state.category === c.name && state.subcategory === sub;
+            return `<button type="button" data-tree-cat="${c.name}" data-tree-sub="${sub}"
+              class="w-full text-left pl-6 pr-2 py-2 rounded-lg text-sm ${active ? 'bg-brand-50 text-brand-700 font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-brand-700'}">
+              ${sub}
+            </button>`;
+          }).join('');
+
+          const flatBody = ``; // no children for flat categories
+
+          return `
+          <details class="rounded-xl border border-slate-100 overflow-hidden" ${isOpen ? 'open' : ''}>
+            <summary class="list-none cursor-pointer flex items-center gap-2 px-3 py-2.5 text-sm font-semibold ${activeCat ? 'text-brand-700 bg-brand-50' : 'text-slate-800 hover:bg-slate-50'}">
+              <span class="text-base" aria-hidden="true">${c.icon}</span>
+              <span class="flex-1">${c.name}</span>
+              ${!flat ? `<svg class="tree-chev w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>` : ''}
+            </summary>
+            ${!flat ? `<div class="pb-1">${nestedBody}</div>` : ''}
+          </details>`;
+        }).join('');
+
+        // Wire summary clicks → filter to category
+        catPageTree.querySelectorAll('details').forEach((det, idx) => {
+          const catName = categories[idx]?.name;
+          const sum = det.querySelector('summary');
+          sum.addEventListener('click', (e) => {
+            // Let native toggle happen, then if we were on a different category, filter
+            setTimeout(() => {
+              if (state.category !== catName) {
+                state.category = catName;
+                state.subcategory = null;
+                state.collection = 'category';
+                // update breadcrumb + tree active states without full re-render scroll jank
+                bcLeaf.textContent = catName;
+                renderCategoryTree();
+                applyCategoryFilter();
+                syncBarActive();
+              }
+            }, 0);
+          });
+        });
+
+        // Wire sub-category clicks
+        catPageTree.querySelectorAll('[data-tree-sub]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.category = btn.dataset.treeCat;
+            state.subcategory = btn.dataset.treeSub;
+            state.collection = 'category';
+            bcLeaf.textContent = `${state.category} / ${state.subcategory}`;
+            renderCategoryTree();
+            applyCategoryFilter();
+            syncBarActive();
+          });
+        });
+      }
+
+      function applyCategoryFilter() {
+        const inStore = currentStoreId();
+        let visible = [];
+
+        products.forEach(p => {
+          const storeMatch = p.dataset.store === inStore;
+          let catMatch = true;
+          if (state.collection === 'category' && state.category) {
+            catMatch = p.dataset.category === state.category
+              && (!state.subcategory || (p.dataset.subcategory || '').trim() === state.subcategory);
+          }
+          const show = storeMatch && catMatch;
+          p.classList.toggle('hidden', !show);
+          if (show) visible.push(p);
+        });
+
+        // Sort
+        const sort = catSortSelect.value;
+        visible.sort((a, b) => {
+          if (sort === 'price-asc') return productPrice(a) - productPrice(b);
+          if (sort === 'price-desc') return productPrice(b) - productPrice(a);
+          if (sort === 'name') return productName(a).localeCompare(productName(b));
+          return 0;
+        });
+        // Apply order
+        visible.forEach(p => catPageGrid.appendChild(p));
+        // Hidden cards also need to stay in DOM (leave them appended, hidden via class)
+
+        catResultCount.textContent = visible.length;
+        catPageEmpty.classList.toggle('hidden', visible.length > 0);
+      }
+
+      // ---------------- VIEW MODES ----------------
+      function setViewMode(mode) {
+        viewMode = mode;
+        catPageGrid.classList.toggle('list-view', mode === 'list');
+        catPageGrid.classList.toggle('grid-cols-3', mode !== 'list');
+        catPageGrid.classList.toggle('grid-cols-2', mode === 'list'); // keep grid class neutral in list
+        if (mode === 'list') {
+          catPageGrid.className = 'grid grid-cols-1 gap-4 list-view';
+        } else {
+          catPageGrid.className = 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-4';
+        }
+        viewToggles.forEach(b => b.classList.toggle('is-active', b.dataset.view === mode));
+      }
+
+      viewToggles.forEach(btn => {
+        btn.addEventListener('click', () => setViewMode(btn.dataset.view));
+      });
+
+      // ---------------- BAR BUTTONS ----------------
+      allBtn.addEventListener('click', goToAllCategories);
+      mobileAllBtn.addEventListener('click', goToAllCategories);
+
+      // Breadcrumb home/shop
+      document.querySelectorAll('#breadcrumbs [data-bc]').forEach(a => {
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          showHome();
+        });
+      });
+
+      // Collection links in bar + quick filter chips
+      document.querySelectorAll('[data-menu-collection]').forEach(link => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          state.collection = link.dataset.menuCollection;
+          showHome();
+          applyHomeFilters();
+          document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+      document.querySelectorAll('[data-quickfilter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.collection = btn.dataset.quickfilter;
+          applyHomeFilters();
+        });
+      });
+
+      // ---------------- STORE CHANGE HOOK ----------------
+      window.__ghOnStoreChange = () => {
+        renderBarLinks();
+        if (state.page === 'category') {
+          // If current category doesn't exist in new store → fall back to All
+          const available = new Set(storeProducts().map(p => p.dataset.category));
+          if (state.category && !available.has(state.category)) {
+            state.category = null;
+            state.subcategory = null;
+            state.collection = 'all';
+          }
+          renderCategoryPage();
+        } else {
+          applyHomeFilters();
+        }
+      };
+
+      // ---------------- INIT ----------------
+      renderBarLinks();
+      applyHomeFilters();
+    })();
+  </script>
+
+</body>
+</html>
