@@ -3167,16 +3167,13 @@
       function renderDrawerCats() {
         const row = 'w-full text-left px-3 py-2.5 rounded-xl text-sm text-slate-700 hover:bg-slate-50';
         const available = new Set(storeProducts().map(p => p.dataset.category));
-        drawerCats.innerHTML = taxonomy.filter(c => available.has(c.name)).map(c => {
-          const subs = categorySubs(c.name);
-          const label = `<span aria-hidden="true">${c.icon}</span> ${c.name}`;
-          if (!subs.length) return `<button type="button" class="${row} font-medium" data-d-cat="${c.name}">${label}</button>`;
-          return `<details><summary class="${row} font-medium cursor-pointer flex justify-between"><span>${label}</span><span aria-hidden="true">▾</span></summary>
-        <div class="pl-7">
-          <button type="button" class="${row}" data-d-cat="${c.name}">All ${c.name}</button>
-          ${subs.map(sub => `<button type="button" class="${row}" data-d-cat="${c.name}" data-d-sub="${sub}">${sub}</button>`).join('')}
-        </div></details>`;
-        }).join('');
+        drawerCats.innerHTML = taxonomy
+          .filter(c => available.has(c.name))
+          .map(c => {
+            const label = `<span aria-hidden="true">${c.icon}</span> ${c.name}`;
+            return `<button type="button" class="${row} font-medium" data-d-cat="${c.name}">${label}</button>`;
+          })
+          .join('');
       }
       drawerCats.addEventListener('click', e => {
         const item = e.target.closest('[data-d-cat]');
